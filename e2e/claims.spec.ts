@@ -445,11 +445,11 @@ test('entropy: every slider stop is internally consistent and gates live enumera
     await expect(recover, where).toBeEnabled({ enabled: enumerable })
 
     if (stop.full) {
-      expect(readout, where).toContain('Not enumerable: 2^256 candidates')
-      expect(readout, where).toContain('This is the entropy that protects you.')
-      // No boot-material table exists for a kernel-CSPRNG seed.
+      expect(readout, where).toContain('all 2^256 strings are equally likely')
+      expect(readout, where).toContain('byte count alone cannot establish the entropy')
+      // The browser does not expose its internal seed source.
       await expect(entropy.locator('table.facts')).toHaveCount(0)
-      await expect(entropy.locator('[aria-label="Observed values"]')).toContainText('getrandom()')
+      await expect(entropy.locator('[aria-label="Observed values"]')).toContainText('crypto.getRandomValues')
       expect(await recover.getAttribute('title'), where).toContain(`limit 2^${ENUMERABLE_MAX_BITS}`)
     } else {
       await expect(entropy.locator('table.facts')).toHaveCount(1)

@@ -95,7 +95,7 @@ export function intro(): HTMLElement {
         el('li', {}, [
           el('strong', {}, ['Seed / entropy']),
           ' — the unpredictable input that makes the output unpredictable. Entropy is measured in ' +
-            'bits: 256 bits of entropy means 2^256 equally-likely seeds.',
+            'bits. Min-entropy is −log₂ of the most likely outcome’s probability. Four equally likely outcomes give 2 bits. If one occurs half the time, min-entropy is 1 bit.',
         ]),
         el('li', {}, [
           el('strong', {}, ['Nonce']),

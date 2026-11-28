@@ -17,7 +17,7 @@ and two machines become one; starve it and its entire output becomes guessable.
   _Build & Verify_.
 - **The problem:** SP 800-90A's guarantees are *conditional on the entropy input*. A DRBG
   is a deterministic function of its seed. If two machines share a seed (VM clone, forked
-  process, low-entropy boot), they share every nonce and every key they will ever produce.
+  process, low-entropy boot), identical generator state and the same subsequent requests produce matching output. Independent fresh input or different request sequences can change it.
 - **Security model:** a teaching demo, **not production crypto**. All key material is
   generated per session, in memory, and never stored or transmitted. The recoveries you
   run are genuine brute force against the real generator — they are only feasible because
@@ -37,8 +37,8 @@ and two machines become one; starve it and its entire output becomes guessable.
    sibling [ecdsa-forge](https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/), not
    rebuilt here.
 2. **Starve the seed, enumerate the key** *(break-it-yourself)* — a slider drops the seed's
-   entropy from a 256-bit CSPRNG down to a headless boot; the search space collapses from
-   2^256 to something enumerable; below 2^16 you brute-force the seed **live** against the
+   modeled entropy from a uniform 256-bit seed down to a headless boot; the search space collapses from
+   2^256 to something enumerable; at or below 2^16 you brute-force the seed **live** against the
    real DRBG and recover the session key it kept secret.
 3. **fork() safety** — a parent seeds, forks, and the child that forgets to reseed emits the
    parent's next output exactly; the child that reseeds does not.

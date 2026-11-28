@@ -219,7 +219,7 @@ export const BUTTONS = {
  *
  * Three boundaries here are reachable only by moving the slider, and each
  * renders prose no other stop does: index 0 is the only `full` stop and the only
- * one whose "seed source" block says `getrandom()` instead of drawing a
+ * one whose "seed source" block says `crypto.getRandomValues` instead of drawing a
  * MAC/boot-time/PID table; index 1 is `MODEL_MAX_BITS` and the only stop that
  * appends the paragraph explaining why the starved ladder stops there; and index
  * 5 is exactly `ENUMERABLE_MAX_BITS`, the boundary at which "Run seed recovery"
@@ -259,7 +259,7 @@ export const ENTROPY_STOPS = [
  * COMPLETELY EMPTY — no snapshot, no fork, no timeline — and the fourth ships
  * parked at one of eight slider stops, which decides on its own whether "Run
  * seed recovery" is enabled and whether the panel draws a MAC/boot-time/PID
- * table or a `getrandom()` note. A gate that scans one arrival state and never
+ * table or a `crypto.getRandomValues` note. A gate that scans one arrival state and never
  * asserts it is scanning one eighth of one chapter and calling it the page.
  */
 export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
@@ -853,8 +853,8 @@ async function setEntropyStop(page: Page, index: number, bits: number): Promise<
  *
  *  - EVERY SLIDER STOP THAT CHANGES THE UI IS VISITED. Chapter 3 has eight, and
  *    four of them render prose or an enabled/disabled state no other stop does:
- *    index 0 is the only `full` stop (a `getrandom()` note instead of the
- *    MAC/boot-time/PID table, and "Not enumerable" instead of a sweep estimate);
+ *    index 0 is the only `full` stop (a `crypto.getRandomValues` note instead of the
+ *    MAC/boot-time/PID table, and a distribution assumption instead of a sweep estimate);
  *    index 1 is `MODEL_MAX_BITS` and the only stop appending the paragraph
  *    explaining why the ladder stops there; index 3 sits between the two
  *    thresholds; index 5 is exactly `ENUMERABLE_MAX_BITS`, the boundary where
@@ -1004,9 +1004,9 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   // ── Chapter 3: the entropy slider, at every stop that changes the UI ────
   await setEntropyStop(page, 0, 256);
-  await expect(page.locator('#entropy .hexblock').first()).toContainText('getrandom()');
+  await expect(page.locator('#entropy .hexblock').first()).toContainText('crypto.getRandomValues');
   await expect(page.locator('#entropy .facts')).toHaveCount(0);
-  await expect(page.locator('#entropy .result-line')).toContainText('Not enumerable');
+  await expect(page.locator('#entropy .result-line')).toContainText('all 2^256 strings are equally likely');
   await expect(recoverBtn, '2^256 must not offer a live sweep').toBeDisabled();
   await scanAt('entropy: the fully-seeded stop — no victim table, recovery disabled');
 

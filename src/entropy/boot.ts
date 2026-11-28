@@ -39,11 +39,11 @@ export interface EntropyStop {
 }
 
 export const ENTROPY_STOPS: readonly EntropyStop[] = [
-  { bits: 256, label: 'getrandom() — kernel CSPRNG, fully seeded', full: true },
+  { bits: 256, label: 'Browser CSPRNG — 32-byte seed', full: true },
   { bits: 31, label: '31-bit seed — second-resolution clock + PID', full: false },
-  { bits: 28, label: 'millisecond clock, narrow boot window + PID', full: false },
+  { bits: 28, label: '28-bit model — whole-second clock + PID', full: false },
   { bits: 24, label: 'coarse clock + PID (headless server)', full: false },
-  { bits: 20, label: 'minute-resolution clock + PID', full: false },
+  { bits: 20, label: '20-bit model — whole-second clock + PID', full: false },
   { bits: 16, label: 'boot-time: near-fixed clock, PID-dominated', full: false },
   { bits: 14, label: 'embedded boot: almost no clock jitter', full: false },
   { bits: 12, label: 'PID-only-class seed (illustrative)', full: false },

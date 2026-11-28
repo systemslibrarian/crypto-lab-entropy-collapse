@@ -121,7 +121,7 @@ export function entropyPanel(): HTMLElement {
     'aria-describedby': 'entropy-readout',
   }) as HTMLInputElement
   const sliderLabel = el('label', { class: 'field', for: 'entropy-slider' }, [
-    'Effective seed entropy (drag left to starve it)',
+    'Seed distribution assumed by the model',
   ])
   panel.append(sliderLabel, slider)
 
@@ -146,8 +146,7 @@ export function entropyPanel(): HTMLElement {
   panel.append(result)
 
   function humanScale(bits: number): string {
-    if (bits >= 200) return 'more seeds than there are atoms in the observable universe'
-    if (bits >= 100) return 'unreachable by any computer that could ever be built'
+    if (bits === 256) return '32 bytes can encode approximately 1.16 × 10^77 distinct strings'
     if (bits >= 64) return 'beyond practical brute force'
     if (bits >= 40) return 'years of dedicated compute to sweep'
     if (bits >= 30) return 'days of sweeping on one laptop'
@@ -180,8 +179,8 @@ export function entropyPanel(): HTMLElement {
     if (stop.full) {
       readout.append(
         el('p', { class: 'result-line' }, [
-          'Not enumerable: 2^256 candidates is more than the atoms in the observable universe. ',
-          el('span', { class: 'flag-neutral' }, ['This is the entropy that protects you.']),
+          'At this slider setting the model assumes all 2^256 strings are equally likely. ',
+          el('span', { class: 'flag-neutral' }, ['The byte count alone cannot establish the entropy of the source.']),
         ]),
       )
     } else if (!isEnumerable(stop.bits)) {
@@ -218,7 +217,7 @@ export function entropyPanel(): HTMLElement {
     if (victim.full) {
       material.append(
         el('p', { class: 'stream-label' }, ['Seed source']),
-        el('div', { class: 'hexblock' }, ['getrandom() — 256 bits from the kernel CSPRNG (not shown)']),
+        el('div', { class: 'hexblock' }, ['crypto.getRandomValues supplied 32 bytes. Its internal entropy source is outside this browser demonstration.']),
         el('p', { class: 'stream-label', style: 'margin-top:.7rem' }, [
           'Published nonce (public, on the wire)',
         ]),
