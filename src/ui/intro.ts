@@ -25,7 +25,7 @@ export function hero(): HTMLElement {
       el('div', { class: 'trust-row', role: 'group', 'aria-label': 'Verification' }, [
         el('a', { class: 'trust-badge', href: `${REPO}#build--verify` }, [
           el('span', { 'aria-hidden': 'true' }, ['✓ ']),
-          '34 tests passing',
+          '35 tests passing',
         ]),
         el('a', { class: 'trust-badge', href: `${REPO}/blob/main/src/crypto/nist_drbg_vectors.ts` }, [
           el('span', { 'aria-hidden': 'true' }, ['✓ ']),
@@ -79,8 +79,8 @@ export function intro(): HTMLElement {
         'because you don’t know the seed.',
     ]),
     el('p', {}, [
-      'This lab uses a real, standards-conformant generator (HMAC_DRBG, NIST SP 800-90A) and never ' +
-        'touches its math. Every alarming thing you’ll see comes from the ',
+      'This lab uses the real HMAC_DRBG mechanism from NIST SP 800-90A inside a teaching wrapper and never ' +
+        'changes its math. Every alarming thing you’ll see comes from the ',
       el('em', {}, ['seed']),
       ': duplicate it and two machines become the same machine; starve it and its whole output ' +
         'becomes guessable. The generator did nothing wrong. Nobody attacked it.',
@@ -90,7 +90,7 @@ export function intro(): HTMLElement {
       el('ul', {}, [
         el('li', {}, [
           el('strong', {}, ['DRBG']),
-          ' — Deterministic Random Bit Generator. Same seed in, same bytes out, every time.',
+          ' — Deterministic Random Bit Generator. Identical complete state followed by the same future reseeds, additional inputs and request schedule yields the same bytes.',
         ]),
         el('li', {}, [
           el('strong', {}, ['Seed / entropy']),

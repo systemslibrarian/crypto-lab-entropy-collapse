@@ -14,6 +14,8 @@ import { SHA256_OUTPUT_BYTES } from './sha256'
 
 const OUTLEN = SHA256_OUTPUT_BYTES // 32
 const SEEDLEN = SHA256_OUTPUT_BYTES // for HMAC_DRBG with SHA-256, seedlen = outlen
+/** This lab's wrapper models a 256-bit-strength instantiation. */
+export const MIN_ENTROPY_INPUT_BYTES = 32
 export const RESEED_INTERVAL = 0x1000000000000 // 2^48, the SP 800-90A limit
 export const MAX_BYTES_PER_GENERATE = 65536 // 2^19 bits / 8; spec ceiling per request
 
@@ -63,10 +65,39 @@ export class HmacDrbg {
     return drbg
   }
 
-  /** SP 800-90A §10.1.2.4 — Reseed. seedMaterial = entropy || additionalInput. */
-  reseed(entropyInput: Uint8Array, additionalInput: Uint8Array = new Uint8Array(0)): void {
+  /** Apply the §10.1.2.4 mechanism after the caller has established the input boundary. */
+  private applyReseed(entropyInput: Uint8Array, additionalInput: Uint8Array): void {
     this.update(concatBytes(entropyInput, additionalInput))
     this.reseedCounter = 1
+  }
+
+  /**
+   * SP 800-90A §§8.6.2, 8.6.3 and 9.2 — reseed this 256-bit-strength wrapper.
+   *
+   * A byte-count check cannot prove that an input has 256 bits of entropy. It does,
+   * however, keep an empty/short value from crossing the public mechanism boundary as
+   * though it were a successful reseed. Reject before mutation so source failure leaves
+   * both the working state and reseed counter unchanged.
+   */
+  reseed(entropyInput: Uint8Array, additionalInput: Uint8Array = new Uint8Array(0)): void {
+    if (entropyInput.length < MIN_ENTROPY_INPUT_BYTES) {
+      throw new RangeError(
+        `reseed: entropyInput must contain at least ${MIN_ENTROPY_INPUT_BYTES} bytes for this 256-bit wrapper`,
+      )
+    }
+    this.applyReseed(entropyInput, additionalInput)
+  }
+
+  /**
+   * Deliberately bypass the conformant wrapper to model a broken entropy-source
+   * integration. This is the raw deterministic HMAC_DRBG reseed mechanism, not a
+   * successful SP 800-90A reseed request. Only the failed-source teaching exhibit uses it.
+   */
+  reseedForFailedSourceModel(
+    entropyInput: Uint8Array,
+    additionalInput: Uint8Array = new Uint8Array(0),
+  ): void {
+    this.applyReseed(entropyInput, additionalInput)
   }
 
   /** SP 800-90A §10.1.2.5 — Generate. Returns numBytes of output. */

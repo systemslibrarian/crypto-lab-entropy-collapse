@@ -1,8 +1,8 @@
-// The failed reseed, shown as a timeline. An attacker captured the DRBG state earlier and
+// The failed-source model, shown as a timeline. An attacker captured the DRBG state earlier and
 // predicts along the top lane; the server runs along... the same lane, block for block.
 // At the reseed event the two lanes either split (a proper reseed mixed in fresh entropy)
-// or stay locked (a silent no-op reseed added nothing). Either way the reseed counter
-// resets to 1 and the health monitor reads "fresh" — the irony the panel exists to show.
+// or stay locked (a deliberately raw mechanism call added nothing). The public wrapper
+// rejects that failed input without mutation; the bypass models a broken integration.
 
 import { HmacDrbg, type DrbgState } from '../crypto/hmac_drbg'
 import { bytesEqual, bytesToHex } from '../crypto/hex'
@@ -15,18 +15,19 @@ const BLK = 16
 export function reseedPanel(): HTMLElement {
   const panel = el('section', { class: 'panel', id: 'reseed' }, [
     el('span', { class: 'panel-kicker' }, ['Chapter 4 · The reseed that wasn’t']),
-    el('h2', {}, ['A healthy counter over a stale seed']),
+    el('h2', {}, ['A counter reset by a failed source']),
     el('p', { class: 'panel-lede' }, [
-      'An attacker snapshots a long-lived server’s DRBG state once. Then the server “reseeds” — ' +
-        'choose whether real entropy went in, or nothing did. Both reset the counter to 1.',
+      'An attacker snapshots a long-lived server’s DRBG state once. Choose a conformant reseed ' +
+        'with fresh entropy, or a deliberately broken integration that bypasses the wrapper after ' +
+        'its source fails. Only the raw teaching path resets the counter without fresh entropy.',
     ]),
   ])
   panel.append(
-    consequenceStrip([['reseed with no entropy', 'attacker keeps predicting; the counter still reads healthy']]),
+    consequenceStrip([['bypass after source failure', 'attacker keeps predicting; the counter still reads healthy']]),
   )
 
   const properBtn = el('button', { class: 'action', type: 'button' }, ['Simulate a proper reseed'])
-  const noopBtn = el('button', { class: 'action', type: 'button' }, ['Simulate a silent no-op reseed'])
+  const noopBtn = el('button', { class: 'action', type: 'button' }, ['Simulate a failed-source raw reseed'])
   panel.append(el('div', { class: 'controls' }, [properBtn, noopBtn]))
 
   const timeline = el('div', { class: 'timeline', role: 'group', 'aria-label': 'Reseed timeline' }, [])
@@ -95,10 +96,12 @@ export function reseedPanel(): HTMLElement {
       atkCells.push(block(a, bytesEqual(a, s) ? 'hit' : 'miss'))
     }
 
-    // The reseed event. Proper: fresh, attacker-unknown entropy. No-op: empty input.
-    // The attacker, not knowing any fresh entropy, replays an empty reseed either way.
-    srv.reseed(kind === 'proper' ? randomBytes(32) : new Uint8Array(0))
-    atk.reseed(new Uint8Array(0))
+    // Proper path: the wrapper accepts fresh, attacker-unknown entropy. Failed-source
+    // path: the teaching exhibit deliberately bypasses that wrapper to show what the
+    // underlying deterministic mechanism would do with an empty value.
+    if (kind === 'proper') srv.reseed(randomBytes(32))
+    else srv.reseedForFailedSourceModel(new Uint8Array(0))
+    atk.reseedForFailedSourceModel(new Uint8Array(0))
 
     // The verdict below is read off THESE comparisons, not off which button was
     // pressed. If a "proper" reseed failed to change the state, or an empty
@@ -145,23 +148,30 @@ export function reseedPanel(): HTMLElement {
           ? el('span', { class: 'flag-alarm' }, ['STILL MATCHES'])
           : el('span', { class: 'flag-neutral' }, ['DIVERGES']),
         stillPredictable
-          ? ' — nothing unpredictable went in, so replaying an empty reseed keeps tracking the server.'
+          ? ' — nothing unpredictable went in, so replaying the raw mechanism call keeps tracking the server.'
           : ' — fresh entropy entered the state the attacker never saw.',
       ]),
       indicatorPair(
-        {
-          label: 'Cryptographic result',
-          icon: '✓',
-          value: 'Reseed executed, counter reset',
-          note: 'HMAC_DRBG performed the reseed and Update() exactly as specified; the counter honestly reflects that a reseed call happened.',
-        },
+        kind === 'proper'
+          ? {
+              label: 'Cryptographic result',
+              icon: '✓',
+              value: 'Conformant wrapper accepted fresh entropy',
+              note: 'The 256-bit wrapper accepted 32 fresh bytes, ran the HMAC_DRBG reseed mechanism and reset the counter.',
+            }
+          : {
+              label: 'Mechanism result',
+              icon: '!',
+              value: 'Raw teaching path executed',
+              note: 'A conformant reseed request would reject this empty source result before changing state. This explicit bypass exists only to model a broken integration.',
+            },
         stillPredictable
           ? {
               state: 'collapsed',
               label: 'Security verdict',
               icon: '✗',
               value: 'STILL PREDICTABLE',
-              note: 'An empty reseed still stirs (K, V) deterministically, so the attacker replays it. The counter says healthy; the entropy says otherwise, and nobody checks the entropy.',
+              note: 'The raw mechanism still stirs (K, V) deterministically, so the attacker replays it. The counter says healthy only because the failed-source integration bypassed the wrapper.',
             }
           : {
               state: 'intact',
@@ -179,8 +189,8 @@ export function reseedPanel(): HTMLElement {
 
   panel.append(
     notThis(
-      'What this isn’t: a claim that reseeding is optional. The opposite — it shows that a reseed is ' +
-        'only worth its counter increment if the entropy behind it was genuinely unpredictable.',
+      'What this isn’t: a claim that SP 800-90A accepts an empty reseed. The public wrapper rejects ' +
+        'it without changing state. The raw path above models a source/integration failure that crossed that boundary anyway.',
     ),
   )
   return panel

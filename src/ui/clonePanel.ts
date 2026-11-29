@@ -197,7 +197,7 @@ export function clonePanel(): HTMLElement {
           label: 'Cryptographic result',
           icon: '✓',
           value: 'HMAC_DRBG operating correctly',
-          note: 'Both machines ran the real SP 800-90A generator exactly as specified. No fault, no attacker.',
+          note: 'Both machines ran the same HMAC_DRBG mechanism correctly. The copied state — not the primitive — caused the duplicate output.',
         },
         allSame
           ? {

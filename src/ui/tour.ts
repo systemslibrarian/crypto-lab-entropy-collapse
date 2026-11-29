@@ -46,9 +46,9 @@ const STEPS: Step[] = [
   },
   {
     id: 'reseed',
-    button: /silent no-op reseed/,
+    button: /failed-source raw reseed/,
     narration:
-      'Chapter 4 — Stale. A “reseed” that adds no entropy. The health counter reads fresh; the attacker keeps predicting every block.',
+      'Chapter 4 — Stale. A broken source integration bypasses the conformant wrapper and calls the raw mechanism with no entropy. The counter reads fresh; the attacker keeps predicting every block.',
     dwell: 10000,
   },
 ]

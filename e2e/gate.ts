@@ -211,7 +211,7 @@ export const BUTTONS = {
   recover: 'Run seed recovery',
   newVictim: 'New victim machine',
   properReseed: 'Simulate a proper reseed',
-  noopReseed: 'Simulate a silent no-op reseed',
+  noopReseed: 'Simulate a failed-source raw reseed',
 } as const;
 
 /**
@@ -1076,7 +1076,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('#reseed .indicator.verdict')).toContainText('STILL PREDICTABLE');
   await expect(page.locator('#reseed .health')).toContainText('fresh / healthy');
   await settle(page);
-  await scanAt('reseed: a silent no-op — every block still predicted, counter still reads healthy');
+  await scanAt('reseed: failed-source raw mechanism path — every block still predicted, counter still reads healthy');
 
   // ── The guided tour: a fixed overlay with its own landmark ──────────────
   await page.locator('#start-tour').click();

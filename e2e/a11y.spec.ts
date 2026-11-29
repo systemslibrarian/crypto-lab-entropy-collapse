@@ -23,7 +23,7 @@ import {
  * Chapter 3 at five slider stops — the fully-seeded one, the ladder ceiling, the
  * enumeration boundary and the smallest space — then a real 4096-candidate sweep
  * run to completion for the cracked-seed rendering; Chapter 4 in both outcomes,
- * proper and silent no-op; and the guided tour started, paused, resumed, skipped
+ * proper and failed-source raw mechanism paths; and the guided tour started, paused, resumed, skipped
  * to its end and exited, because its `position: fixed` narration bar is a
  * landmark with four controls of its own. All of that in both themes, at desktop
  * and phone width.

@@ -340,13 +340,13 @@ async function readReseedRun(page: Page): Promise<{
   }
 }
 
-test('reseed: a no-op reseed keeps the attacker in lockstep while the counter still reads healthy', async ({
+test('reseed: the explicit failed-source model keeps the attacker in lockstep while the counter reads healthy', async ({
   page,
 }) => {
   test.setTimeout(60_000)
   await goto(page)
   const reseed = page.locator('#reseed')
-  await reseed.getByRole('button', { name: /silent no-op reseed/ }).click()
+  await reseed.getByRole('button', { name: /failed-source raw reseed/ }).click()
 
   const run = await readReseedRun(page)
   expect(run.serverCells).toHaveLength(4) // 2 blocks before the reseed, 2 after
@@ -372,7 +372,8 @@ test('reseed: a no-op reseed keeps the attacker in lockstep while the counter st
   const verdict = reseed.locator('.indicator.verdict')
   await expect(verdict).toHaveAttribute('data-state', 'collapsed')
   await expect(verdict).toContainText('STILL PREDICTABLE')
-  await expect(reseed.locator('.indicator.primitive')).toContainText('Reseed executed, counter reset')
+  await expect(reseed.locator('.indicator.primitive')).toContainText('Raw teaching path executed')
+  await expect(reseed.locator('.not-this')).toContainText('SP 800-90A accepts an empty reseed')
 
   // The irony: a compromised run still reads healthy. counter = 1 (reset) + 2 blocks.
   expect(run.counter).toBe(3)
@@ -386,7 +387,7 @@ test('reseed: a proper reseed diverges the attacker — with an identical health
   await goto(page)
   const reseed = page.locator('#reseed')
 
-  await reseed.getByRole('button', { name: /silent no-op reseed/ }).click()
+  await reseed.getByRole('button', { name: /failed-source raw reseed/ }).click()
   const noop = await readReseedRun(page)
 
   await reseed.getByRole('button', { name: /proper reseed/ }).click()
@@ -408,6 +409,9 @@ test('reseed: a proper reseed diverges the attacker — with an identical health
   const verdict = reseed.locator('.indicator.verdict')
   await expect(verdict).toHaveAttribute('data-state', 'intact')
   await expect(verdict).toContainText('PREDICTION RESISTANCE RESTORED')
+  await expect(reseed.locator('.indicator.primitive')).toContainText(
+    'Conformant wrapper accepted fresh entropy',
+  )
 
   // The whole point of the panel: the counter cannot tell the two runs apart.
   expect(proper.counter).toBe(noop.counter)
@@ -604,10 +608,15 @@ test('page: the five chapters the README promises are present and deep-linkable'
   await expect(page.locator('.panel .not-this')).toHaveCount(chapters.length)
 
   // The historical numbers the README quotes, on the page.
+  await expect(page.locator('.intro')).toContainText(
+    'Identical complete state followed by the same future reseeds, additional inputs and request schedule',
+  )
   const history = page.locator('#history')
   await expect(history).toContainText('CVE-2008-0166')
   await expect(history).toContainText('32,768')
+  await expect(history).toContainText('294,912 candidate keys per key size')
   await expect(history).toContainText('13 May 2008')
+  await expect(history).toContainText('previously generated long-lived keys also had to be replaced')
   await expect(history).toContainText('0.75% of TLS certificates')
   await expect(history).toContainText('0.50% of TLS hosts')
   await expect(history).toContainText('0.03% of SSH hosts')

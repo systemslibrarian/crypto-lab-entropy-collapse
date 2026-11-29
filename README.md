@@ -3,21 +3,23 @@
 **Seed provenance & RNG state duplication · NIST SP 800-90A / 90B / 90C**
 
 A browser demo about the failure mode where the cryptography is flawless and the system
-is compromised anyway. It runs a real, standards-conformant **HMAC_DRBG** (NIST SP
-800-90A) and never modifies it. Everything alarming comes from the *seed*: duplicate it
-and two machines become one; starve it and its entire output becomes guessable.
+is compromised anyway. It implements the real **HMAC_DRBG mechanism** from NIST SP
+800-90A inside a teaching wrapper and never modifies its math. Everything alarming comes
+from the *seed*: duplicate complete state and two machines can become one; starve the
+input distribution and the output can become guessable.
 
 > The generator did nothing wrong. Nobody attacked it.
 
 ## What It Is
 
 - **Primitives (real, hand-rolled, inspectable):** SHA-256 (FIPS 180-4), HMAC-SHA256
-  (FIPS 198-1 / RFC 2104), and **HMAC_DRBG** (NIST SP 800-90A Rev. 1, §10.1.2) with
-  SHA-256. These are checked against **NIST CAVP and RFC known-answer vectors** — see
-  _Build & Verify_.
+  (FIPS 198-1 / RFC 2104), and the **HMAC_DRBG mechanism** (NIST SP 800-90A Rev. 1,
+  §10.1.2) with SHA-256. These are checked against **NIST CAVP and RFC known-answer
+  vectors** — see _Build & Verify_. The teaching API is not a validated RBG module.
 - **The problem:** SP 800-90A's guarantees are *conditional on the entropy input*. A DRBG
-  is a deterministic function of its seed. If two machines share a seed (VM clone, forked
-  process, low-entropy boot), identical generator state and the same subsequent requests produce matching output. Independent fresh input or different request sequences can change it.
+  is deterministic. If two machines share complete state (VM clone or forked process),
+  the same future reseeds, additional inputs and request schedule produce matching output.
+  Independent fresh input or a different schedule can change it.
 - **Security model:** a teaching demo, **not production crypto**. All key material is
   generated per session, in memory, and never stored or transmitted. The recoveries you
   run are genuine brute force against the real generator — they are only feasible because
@@ -42,8 +44,10 @@ and two machines become one; starve it and its entire output becomes guessable.
    real DRBG and recover the session key it kept secret.
 3. **fork() safety** — a parent seeds, forks, and the child that forgets to reseed emits the
    parent's next output exactly; the child that reseeds does not.
-4. **The reseed that wasn't** — a silent no-op reseed resets the reseed counter to look
-   healthy while an attacker keeps predicting the output, because no fresh entropy went in.
+4. **The reseed that wasn't** — the public 256-bit wrapper rejects an empty/short entropy
+   input before mutation. A separately named raw teaching path deliberately bypasses that
+   boundary to model a broken source integration: it resets the counter while an attacker
+   keeps predicting, because no fresh entropy went in.
 5. **This already happened** — the Debian OpenSSL PRNG (CVE-2008-0166) and the 2012 "Mining
    Your Ps and Qs" survey, stated with exact numbers.
 
@@ -60,8 +64,8 @@ and two machines become one; starve it and its entire output becomes guessable.
 **https://systemslibrarian.github.io/crypto-lab-entropy-collapse/** (deployed from
 `main` via GitHub Pages). You can: run the clone and watch both streams stay identical,
 diverge Server B with fresh entropy, drag the entropy slider and brute-force a real seed,
-fork a process, and toggle a proper vs. no-op reseed — each with its own crypto-result and
-security-verdict indicators.
+fork a process, and compare a proper reseed with the explicit failed-source raw mechanism
+model — each with its own crypto-result and security-verdict indicators.
 
 ## What Can Go Wrong
 
@@ -73,9 +77,12 @@ correct and the system is broken — which is the entire lesson.
 ## Real-World Usage
 
 - **Debian OpenSSL, 2006–2008 (CVE-2008-0166):** a Debian patch left essentially only the
-  process ID seeding the PRNG. With Linux's default max PID of 32,768, at most **32,767**
-  distinct keys were possible per architecture/key-size. Keys generated from September 2006
-  to 13 May 2008 were affected.
+  process ID varying in the PRNG input. [Yilek et al.](https://cse.ucsd.edu/~hovav/dist/debiankey.pdf)
+  enumerated **32,768 PID values** on
+  each of three platforms and under three `.rnd`-file conditions: **294,912 candidate
+  keys per key size**. Keys generated from September 2006 to 13 May 2008 were affected.
+  Installing the fixed package prevented new weak keys; already-generated long-lived keys
+  also had to be replaced.
 - **"Mining Your Ps and Qs" (Heninger, Durumeric, Wustrow, Halderman, USENIX Security
   2012):** **0.75%** of TLS certificates shared keys from insufficient entropy; the authors
   computed private **RSA** keys for **0.50%** of TLS hosts (GCD of shared moduli) and
@@ -109,19 +116,20 @@ npm run test:a11y  # browser gates against the built site: functional claims + a
 
 The eight HMAC_DRBG known-answer tests supply fixed inputs and compare the generator’s output against published bytes. There are two cases for each combination of personalization and additional input. These tests check the deterministic mechanism under the covered conditions. Assessing the unpredictability of the original noise source requires evidence about the source itself. [Generator tests](https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/random-number-generators) and [NIST SP 800-90B](https://csrc.nist.gov/pubs/sp/800/90/b/final).
 
-- **34 unit tests (Vitest), all passing**, including:
+- **35 unit tests (Vitest), all passing**, including:
   - **8 NIST CAVP HMAC_DRBG (SHA-256) known-answer vectors** — all four
     personalization × additional-input option groups, each with reseed
     (`src/crypto/nist_drbg_vectors.ts`, run by `src/crypto/hmac_drbg.test.ts`).
   - **4 SHA-256 KATs** (FIPS 180-4) and **4 HMAC-SHA256 KATs** (RFC 4231).
-  - Behavioural invariants: deterministic-in-seed, clone byte-equality, fork inheritance,
-    no-op-reseed predictability, and live seed recovery against the real DRBG.
+  - Behavioural invariants: complete-state determinism, clone byte-equality, fork
+    inheritance, public reseed rejection with unchanged state, failed-source raw-mechanism
+    predictability, and live seed recovery against the real DRBG.
 - **Functional browser gate (12 Playwright specs, `e2e/claims.spec.ts`):** drives the built
   page in Chromium and asserts what it claims — that both restored servers log byte-identical
   output and that the "N of M IDENTICAL" tally is that comparison; that Server B's fresh
   entropy diverges every field; that each fork child's "N of M bytes match" tally equals the
-  hex printed beside it; that a no-op reseed keeps the attacker in lockstep while the health
-  counter reads exactly as fresh as a proper reseed's; that every slider stop's keyspace,
+  hex printed beside it; that the explicit failed-source mechanism model keeps the attacker
+  in lockstep while the health counter reads exactly as fresh as a proper reseed's; that every slider stop's keyspace,
   meter and sweep-time agree at the quoted 10,000 candidates/second; and that the seed the
   brute force recovers is **SHA-256 of the boot material the page published**, found at the
   guess index its own boot-time/PID readout implies.

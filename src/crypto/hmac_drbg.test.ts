@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HmacDrbg, MAX_BYTES_PER_GENERATE } from './hmac_drbg'
+import { HmacDrbg, MAX_BYTES_PER_GENERATE, MIN_ENTROPY_INPUT_BYTES } from './hmac_drbg'
 import { NIST_HMAC_DRBG_SHA256 } from './nist_drbg_vectors'
 import { bytesToHex, hexToBytes } from './hex'
 
@@ -50,6 +50,21 @@ describe('HMAC_DRBG behavioural invariants', () => {
     d.generate(16)
     d.generate(16)
     expect(d.getReseedCounter()).toBe(3)
+  })
+
+  it('rejects short reseed input without changing state or the reseed counter', () => {
+    for (const length of [0, MIN_ENTROPY_INPUT_BYTES - 1]) {
+      const d = HmacDrbg.instantiate(seed)
+      d.generate(16)
+      const before = d.snapshot()
+
+      expect(() => d.reseed(new Uint8Array(length))).toThrow(/at least 32 bytes/)
+
+      const after = d.snapshot()
+      expect(bytesToHex(after.K)).toBe(bytesToHex(before.K))
+      expect(bytesToHex(after.V)).toBe(bytesToHex(before.V))
+      expect(after.reseedCounter).toBe(before.reseedCounter)
+    }
   })
 
   it('rejects a generate larger than the SP 800-90A per-call ceiling', () => {

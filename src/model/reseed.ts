@@ -1,12 +1,11 @@
-// The failed reseed: a long-lived generator, a reseed that adds no fresh entropy, and
-// a reseed counter that resets to look healthy while the output stays fully predictable.
+// The failed-source model: a long-lived generator, a raw mechanism call that adds no
+// fresh entropy, and a reseed counter that resets while output stays predictable.
 //
-// Subtlety this teaches precisely: an "empty" reseed is NOT a no-op inside HMAC_DRBG —
-// the Update step still stirs (K, V) deterministically and resets reseed_counter to 1,
-// so a health monitor watching the counter sees a fresh, recently-reseeded generator.
-// But because nothing UNPREDICTABLE went in, an attacker who knew the earlier state
-// simply replays the same deterministic stir and keeps predicting every output. The
-// counter says "healthy"; the entropy says otherwise. Nobody checks the entropy.
+// Subtlety this teaches precisely: the raw HMAC_DRBG mechanism still stirs (K, V)
+// deterministically and resets reseed_counter to 1 when given an empty input. The lab's
+// conformant wrapper rejects that input before mutation; this explicit bypass models a
+// broken source/integration that called the mechanism anyway. An attacker who knew the
+// earlier state replays the same deterministic stir and keeps predicting every output.
 
 import { HmacDrbg, type DrbgState } from '../crypto/hmac_drbg'
 import { bytesEqual } from '../crypto/hex'
@@ -27,9 +26,13 @@ function runFrom(
   reseedEntropy: Uint8Array | null,
   generates: number,
   bytes: number,
+  failedSourceModel = false,
 ): { out: Uint8Array; counter: number } {
   const drbg = HmacDrbg.fromSnapshot(state)
-  if (reseedEntropy !== null) drbg.reseed(reseedEntropy)
+  if (reseedEntropy !== null) {
+    if (failedSourceModel) drbg.reseedForFailedSourceModel(reseedEntropy)
+    else drbg.reseed(reseedEntropy)
+  }
   let out: Uint8Array = new Uint8Array(0)
   for (let i = 0; i < generates; i++) out = drbg.generate(bytes)
   return { out, counter: drbg.getReseedCounter() }
@@ -56,18 +59,18 @@ export function afterProperReseed(
 }
 
 /**
- * A silent no-op reseed adds an EMPTY entropy input. HMAC_DRBG still stirs and the
- * counter resets to 1 (looks healthy), but the stir is deterministic — the attacker
- * replays it and keeps predicting: predictable === true.
+ * The raw failed-source model passes an EMPTY entropy input below the public wrapper.
+ * The mechanism still stirs and resets the counter, but the stir is deterministic —
+ * the attacker replays it and keeps predicting: predictable === true.
  */
-export function afterNoOpReseed(
+export function afterFailedSourceReseed(
   capturedState: DrbgState,
   generates = 1,
   bytes = 32,
 ): ReseedOutcome {
   const empty = new Uint8Array(0)
-  const victim = runFrom(capturedState, empty, generates, bytes)
-  const attacker = runFrom(capturedState, empty, generates, bytes)
+  const victim = runFrom(capturedState, empty, generates, bytes, true)
+  const attacker = runFrom(capturedState, empty, generates, bytes, true)
   return {
     actual: victim.out,
     attackerPredicted: attacker.out,

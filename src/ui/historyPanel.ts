@@ -29,15 +29,17 @@ export function historyPanel(): HTMLElement {
           el('tr', {}, [
             el('th', { scope: 'row' }, ['The keyspace']),
             el('td', {}, [
-              'Linux’s default maximum PID is 32,768, so at most 32,767 distinct keys were possible ' +
-                'for a given architecture and key size — trivially enumerable.',
+              el('a', { href: 'https://cse.ucsd.edu/~hovav/dist/debiankey.pdf' }, ['The study']),
+              ' generated 32,768 PID cases on each of three platforms and under each of ' +
+                'three .rnd-file conditions: 294,912 candidate keys per key size.',
             ]),
           ]),
           el('tr', {}, [
             el('th', { scope: 'row' }, ['The window']),
             el('td', {}, [
               'SSL/SSH keys generated on Debian-based systems from September 2006 until the fix on ' +
-                '13 May 2008 were affected. Discovered by Luciano Bello.',
+                '13 May 2008 were affected. Installing the fixed package stopped new weak keys, but ' +
+                'previously generated long-lived keys also had to be replaced. Discovered by Luciano Bello.',
             ]),
           ]),
         ]),
@@ -46,7 +48,12 @@ export function historyPanel(): HTMLElement {
   ])
 
   const psqs = el('div', { style: 'margin-top:1.2rem' }, [
-    el('h3', {}, ['“Mining Your Ps and Qs”, 2012 — an internet-wide survey']),
+    el('h3', {}, [
+      el('a', { href: 'https://www.usenix.org/conference/usenixsecurity12/technical-sessions/presentation/heninger' }, [
+        '“Mining Your Ps and Qs”, 2012',
+      ]),
+      ' — an internet-wide survey',
+    ]),
     el('div', { class: 'scroll-x', role: 'region', tabindex: '0', 'aria-label': 'Ps and Qs survey facts' }, [
       el('table', { class: 'facts' }, [
         el('caption', {}, [
@@ -89,8 +96,8 @@ export function historyPanel(): HTMLElement {
     disclosure(
       'The frame, stated plainly',
       el('p', {}, [
-        'SP 800-90A’s security guarantees are explicitly conditional on the entropy input — the ' +
-          'standard says so. The seed is an unauthenticated input to an authenticated system: the ' +
+        el('a', { href: 'https://csrc.nist.gov/pubs/sp/800/90/a/r1/final' }, ['SP 800-90A']),
+        ' makes its security guarantees explicitly conditional on the entropy input. The seed is an unauthenticated input to an authenticated system: the ' +
           'generator will faithfully sign, encrypt and key-exchange with whatever it was given, ' +
           'including a guessable seed. That is the same shape as an unauthenticated clock feeding a ' +
           'signature-validity check — see ',
