@@ -6,3 +6,5 @@ playwright-report
 .playwright
 *.log
 chat.md
+__pycache__/
+*.py[cod]

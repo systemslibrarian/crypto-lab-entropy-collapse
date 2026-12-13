@@ -7,13 +7,28 @@ import { reseedPanel } from './ui/reseedPanel'
 import { historyPanel } from './ui/historyPanel'
 import { createGuidedTour } from './ui/tour'
 import { el } from './ui/dom'
+import { readingSectionMarkup } from './reading'
 
 const app = document.getElementById('app')
 if (!app) throw new Error('#app mount point missing')
 
+const challengeCallout = el('aside', { class: 'challenge-callout', 'aria-label': 'Challenge entry' }, [
+  el('a', { href: '#challenge' }, ['🎯 Challenge — write your own attack in Python and measure it →']),
+])
+const challengeShell = el('section', {
+  id: 'challenge',
+  class: 'panel challenge-shell',
+  'aria-labelledby': 'challenge-shell-title',
+  tabindex: '0',
+}, [
+  el('h2', { id: 'challenge-shell-title' }, ['Challenge']),
+  el('p', { class: 'challenge-loading' }, ['The shared Python workspace loads when you open this section.']),
+])
+
 // Render order matches the chapter numbering and the through-line: 1..5.
 app.append(
   hero(),
+  challengeCallout,
   intro(),
   throughLine(),
   clonePanel(),
@@ -32,11 +47,36 @@ app.append(
 const tour = createGuidedTour()
 document.getElementById('start-tour')?.addEventListener('click', () => tour.start())
 
-// Deep-link support: /#clone, /#fork, /#entropy, /#reseed, /#history.
-if (location.hash.length > 1) {
-  document.querySelector(location.hash)?.scrollIntoView()
-}
-
 const constructionNote = document.createElement('div');
 constructionNote.innerHTML = `<section class="research-context" id="rbg-constructions" style="padding:1.25rem;margin-top:1.5rem;line-height:1.7"><h2>Connect source evidence to RBG construction</h2><p><a style="color:inherit;text-decoration:underline" href="https://systemslibrarian.github.io/crypto-lab-drbg-arena/#construction-context">DRBG Arena’s 90C class chooser</a> distinguishes RBG1 external one-time initialization, RBG2 entropy-backed DRBGs, RBG3 full-entropy constructions and same-platform RBGC trees. These names describe system requirements, not certification of this browser model. Preserve source-health and entropy-accounting evidence; conditioning or deterministic expansion cannot create entropy. See <a style="color:inherit;text-decoration:underline" href="https://csrc.nist.gov/pubs/sp/800/90/c/final" target="_blank" rel="noopener noreferrer">SP 800-90C final (25 September 2025)</a>. Reviewed 12 October 2026.</p></section>`;
 app.append(constructionNote.firstElementChild!);
+app.append(challengeShell)
+
+const reading = document.getElementById('lecture-reading')
+if (!reading) throw new Error('#lecture-reading mount point missing')
+reading.innerHTML = readingSectionMarkup()
+
+let challengeMount: Promise<void> | undefined
+function mountChallenge(): Promise<void> {
+  if (challengeMount) return challengeMount
+  challengeMount = import('./student-challenge').then(({ mountEntropyCollapseChallenge }) => {
+    challengeShell.replaceChildren()
+    challengeShell.removeAttribute('aria-labelledby')
+    mountEntropyCollapseChallenge(challengeShell)
+  })
+  return challengeMount
+}
+
+function routeChallengeHash(): void {
+  const legacy = location.hash === '#student-adversary' || location.hash === '#attack-challenge'
+  if (legacy) history.replaceState(null, '', `${location.pathname}${location.search}#challenge`)
+  if (legacy || location.hash === '#challenge' || location.hash.startsWith('#share=')) {
+    void mountChallenge().then(() => challengeShell.scrollIntoView({ block: 'start' }))
+    return
+  }
+  if (location.hash.length > 1) document.querySelector(location.hash)?.scrollIntoView()
+}
+
+challengeCallout.querySelector('a')?.addEventListener('click', () => { void mountChallenge() })
+window.addEventListener('hashchange', routeChallengeHash)
+routeChallengeHash()

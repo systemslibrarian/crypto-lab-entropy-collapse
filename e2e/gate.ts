@@ -10,6 +10,11 @@ export const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 /** A phone-width viewport, for the WCAG 1.4.10 reflow half of the gate. */
 export const NARROW = { width: 380, height: 800 };
+const CHALLENGE_NEGATIVE = `def recover(oracle) -> bytes:
+    oracle.info()
+    oracle.confirm(0)
+    return bytes(32)
+`;
 
 /**
  * Shared machinery for the WCAG gate.
@@ -268,7 +273,13 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // named failure naming the locator.
   page.setDefaultTimeout(20_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+  // Init scripts also run inside the Challenge's opaque-origin sandbox frame,
+  // where localStorage is intentionally unavailable. Match the page's guarded
+  // anti-flash write so that isolation does not become a synthetic page error.
+  await page.addInitScript((t) => {
+    try { localStorage.setItem('theme', t); }
+    catch { /* opaque student-runner frame: expected */ }
+  }, theme);
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts. */
   await assertThisLab(page, '.');
@@ -1144,4 +1155,30 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('.tour-bar')).toBeHidden();
   await settle(page);
   await scanAt('tour: exited — the overlay gone, every chapter left populated');
+
+  // ── Final Challenge exhibit: one measured result and one fail-closed error ──
+  await page.locator('.challenge-callout a').click();
+  await expect(page.locator('#student-code')).toBeVisible({ timeout: 180_000 });
+  await page.locator('#student-code').fill(CHALLENGE_NEGATIVE);
+  await page.locator('#student-trials').fill('10');
+  await page.locator('#student-run').click();
+  await expect.poll(
+    () => page.locator('#student-state').getAttribute('data-state'),
+    { timeout: 180_000 },
+  ).toMatch(/complete|error/);
+  expect(
+    await page.locator('#student-state').getAttribute('data-state'),
+    (await page.locator('#student-state').textContent()) ?? 'Challenge produced no status text',
+  ).toBe('complete');
+  await expect(page.locator('#student-completed')).toHaveText('10');
+  await expect(page.locator('#student-wins')).toHaveText('0');
+  await settle(page);
+  await scanAt('Challenge: one measured rejected-key result');
+
+  await page.locator('#student-code').fill("def recover(oracle) -> bytes:\n    raise ValueError('a11y probe')\n");
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 180_000 });
+  await expect(page.locator('#student-state')).toContainText('a11y probe');
+  await settle(page);
+  await scanAt('Challenge: student exception shown fail-closed');
 }

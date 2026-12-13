@@ -24,6 +24,8 @@ input distribution and the output can become guessable.
   generated per session, in memory, and never stored or transmitted. The recoveries you
   run are genuine brute force against the real generator — they are only feasible because
   the *seed space* is modelled as small, never because a primitive is weak.
+- **Challenge:** write `recover(oracle) -> bytes` in Python, run it against fresh
+  twelve-bit boot-seed trials, and measure exact recovery of the next 32-byte session key.
 - **Verdict separation:** every panel shows two independent indicators — the
   **cryptographic result** (the DRBG is correct) and the **security verdict** (the system
   is compromised). Color tracks system integrity, so a byte-identical "match" renders as an
@@ -50,6 +52,8 @@ input distribution and the output can become guessable.
    keeps predicting, because no fresh entropy went in.
 5. **This already happened** — the Debian OpenSSL PRNG (CVE-2008-0166) and the 2012 "Mining
    Your Ps and Qs" survey, stated with exact numbers.
+6. **Challenge** — enumerate the same declared boot-material model in student-written Python,
+   confirm one matching seed candidate, and return the next HMAC_DRBG session key exactly.
 
 ## When to Use It
 
@@ -98,7 +102,13 @@ npm run dev        # http://localhost:5173
 npm test           # unit tests + KATs
 npm run build      # type-check + production bundle
 npm run test:a11y  # browser gates against the built site: functional claims + axe WCAG A/AA
+npm run test:python # offline oracle and reference-solution tests
 ```
+
+The downloadable `python/` kit contains the browser-equivalent oracle, fixture, starter,
+reference solution and local game runner. It uses only Python's standard library.
+The deployed workspace pins shared component release `2026.12.10.1` at immutable commit
+`b70969fc88ded0ca8c983a9d1874f720072fbbd8` and self-hosts Pyodide `314.0.8`.
 
 ## Related Demos
 
@@ -116,7 +126,7 @@ npm run test:a11y  # browser gates against the built site: functional claims + a
 
 The eight HMAC_DRBG known-answer tests supply fixed inputs and compare the generator’s output against published bytes. There are two cases for each combination of personalization and additional input. These tests check the deterministic mechanism under the covered conditions. Assessing the unpredictability of the original noise source requires evidence about the source itself. [Generator tests](https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/random-number-generators) and [NIST SP 800-90B](https://csrc.nist.gov/pubs/sp/800/90/b/final).
 
-- **35 unit tests (Vitest), all passing**, including:
+- **45 unit tests (Vitest), all passing**, including:
   - **8 NIST CAVP HMAC_DRBG (SHA-256) known-answer vectors** — all four
     personalization × additional-input option groups, each with reseed
     (`src/crypto/nist_drbg_vectors.ts`, run by `src/crypto/hmac_drbg.test.ts`).
@@ -124,7 +134,10 @@ The eight HMAC_DRBG known-answer tests supply fixed inputs and compare the gener
   - Behavioural invariants: complete-state determinism, clone byte-equality, fork
     inheritance, public reseed rejection with unchanged state, failed-source raw-mechanism
     predictability, and live seed recovery against the real DRBG.
-- **Functional browser gate (12 Playwright specs, `e2e/claims.spec.ts`):** drives the built
+  - The Challenge contract, independent browser/Python fixture, exact key and confirmation
+    checks, query budget, malformed returns and invalid platform samples.
+- **5 Python tests**, plus fresh known-good and negative-control runs against the offline kit.
+- **Production browser gate (21 Playwright specs):** drives the built
   page in Chromium and asserts what it claims — that both restored servers log byte-identical
   output and that the "N of M IDENTICAL" tally is that comparison; that Server B's fresh
   entropy diverges every field; that each fork child's "N of M bytes match" tally equals the
@@ -132,14 +145,36 @@ The eight HMAC_DRBG known-answer tests supply fixed inputs and compare the gener
   in lockstep while the health counter reads exactly as fresh as a proper reseed's; that every slider stop's keyspace,
   meter and sweep-time agree at the quoted 10,000 candidates/second; and that the seed the
   brute force recovers is **SHA-256 of the boot material the page published**, found at the
-  guess index its own boot-time/PID readout implies.
-- **Accessibility gate:** `@axe-core/playwright` scans the production build for zero WCAG
-  2.1 A/AA violations in **both** themes; the GitHub Pages deploy is blocked if either
-  browser gate fails.
+  guess index its own boot-time/PID readout implies. The Challenge specs add real Pyodide
+  recovery, the negative control, result lifecycle, timeout recovery, runtime-load failure,
+  code-only sharing, standard placement and legacy deep links.
+- **Accessibility gate:** `@axe-core/playwright` scans the production build in the lab's
+  reachable dark theme at desktop and phone widths, including a Challenge result and error,
+  for zero WCAG 2.1 A/AA violations; the GitHub Pages deploy is blocked if the gate fails.
 
 ```bash
 npm test && npm run build && npm run test:a11y
 ```
+
+## Primary Sources
+
+- **Clone the machine / reseed / Challenge:** Elaine B. Barker and John M. Kelsey,
+  “Recommendation for Random Number Generation Using Deterministic Random Bit Generators,”
+  NIST SP 800-90A Revision 1, 2015 — [doi:10.6028/NIST.SP.800-90Ar1](https://doi.org/10.6028/NIST.SP.800-90Ar1) (Catalog CL11482).
+- **Clone and fork:** Felix Dörre and Vladimir Klebanov, “Practical Detection of Entropy
+  Loss in Pseudo-Random Number Generators,” ACM CCS, 2016, pp. 678–689 —
+  [doi:10.1145/2976749.2978369](https://doi.org/10.1145/2976749.2978369) (Catalog CL11361).
+- **Entropy source / reseed / Challenge:** Meltem Sönmez Turan, Elaine Barker, John Kelsey,
+  Kerry A. McKay, Mary L. Baish and Mike Boyle, “Recommendation for the Entropy Sources
+  Used for Random Bit Generation,” NIST SP 800-90B, 2018 —
+  [doi:10.6028/NIST.SP.800-90B](https://doi.org/10.6028/NIST.SP.800-90B) (Catalog CL11467).
+- **Entropy source / history / Challenge:** Nadia Heninger, Zakir Durumeric, Eric Wustrow
+  and J. Alex Halderman, “Mining Your Ps and Qs: Detection of Widespread Weak Keys in
+  Network Devices,” 21st USENIX Security Symposium, 2012, pp. 205–220 —
+  [Official source (no DOI)](https://www.usenix.org/conference/usenixsecurity12/technical-sessions/presentation/heninger) (Catalog CL21358).
+- **Debian incident history:** Scott Yilek, Eric Rescorla, Hovav Shacham, Brandon Enright
+  and Stefan Savage, “When private keys are public,” ACM IMC, 2009, pp. 15–27 —
+  [doi:10.1145/1644893.1644896](https://doi.org/10.1145/1644893.1644896) (Catalog CL21380).
 
 ## Performance
 

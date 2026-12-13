@@ -1,0 +1,65 @@
+{
+  "recordedAt": "2026-12-13T22:45:23.375Z",
+  "baselinePassed": true,
+  "baselineArtifactSha256": "53abe62ba2e5235f7524d50cfa24dbdb6fc271687ef5be23020c23f867e266be",
+  "sourceSha256": "f097bb1587bd97208f366cf596384931bb344945ccc893ed5b932e31ebe46caf",
+  "mutations": [
+    {
+      "name": "oracle confirmation omitted from win",
+      "owner": "wins only for the exact key after the matching candidate is confirmed",
+      "mutantArtifactSha256": "fb07f8cc8d47f8ce254874f16c824511fbf255018f7e124a801fd83dce17cda4",
+      "killed": true
+    },
+    {
+      "name": "wrong key marked exact",
+      "owner": "rejects a wrong key and malformed results with their actual cause",
+      "mutantArtifactSha256": "12e4d457e6e46ee1fa27c5dc43629662a4a8baff59711b910b0864f99ac327b2",
+      "killed": true
+    },
+    {
+      "name": "wrong candidate accepted as confirmed",
+      "owner": "wins only for the exact key after the matching candidate is confirmed",
+      "mutantArtifactSha256": "7f6894a64787aa7d96292a43a68829533dc4177160fe593def53988e8de9ef89",
+      "killed": true
+    },
+    {
+      "name": "last key byte ignored",
+      "owner": "rejects a wrong key and malformed results with their actual cause",
+      "mutantArtifactSha256": "b8fe392d2b1051701b96b3fc7267b3a87b50fa10aaa9518869ca9f4a9ab1ad35",
+      "killed": true
+    },
+    {
+      "name": "second confirmation query allowed",
+      "owner": "enforces one confirmation call and ends the game on an over-budget query",
+      "mutantArtifactSha256": "cc0e66bbb6595d3f2afceaf9fa4e010f3d691dfa4271e63b1068baaec92bd0cf",
+      "killed": true
+    },
+    {
+      "name": "thirty-one-byte result accepted",
+      "owner": "rejects a wrong key and malformed results with their actual cause",
+      "mutantArtifactSha256": "b59ffd2d95fc5efc12a6583a101fdcac2e9c772143e43a0e602d91b3ff8c75ab",
+      "killed": true
+    },
+    {
+      "name": "candidate 4096 accepted",
+      "owner": "rejects a wrong key and malformed results with their actual cause",
+      "mutantArtifactSha256": "c3a231a3df0c543643b7e8c63aac808a844780301a8d1301d4bcaec52244e57c",
+      "killed": true
+    },
+    {
+      "name": "five-byte MAC platform accepted",
+      "owner": "rejects invalid platform samples before exposing an oracle",
+      "mutantArtifactSha256": "1621bb709b329fa4bb1261a1b35ad311416e8bdf71061f58bb98566b744c3d6a",
+      "killed": true
+    },
+    {
+      "name": "candidate 4096 platform sample accepted",
+      "owner": "rejects invalid platform samples before exposing an oracle",
+      "mutantArtifactSha256": "320e203e1864ae4349cc4f257ce02253bd7b1d43e024f58424e293f2e0ca4763",
+      "killed": true
+    }
+  ],
+  "restored": true,
+  "restoredArtifactSha256": "53abe62ba2e5235f7524d50cfa24dbdb6fc271687ef5be23020c23f867e266be",
+  "allKilled": true
+}

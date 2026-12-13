@@ -25,8 +25,9 @@ import {
  * run to completion for the cracked-seed rendering; Chapter 4 in both outcomes,
  * proper and failed-source raw mechanism paths; and the guided tour started, paused, resumed, skipped
  * to its end and exited, because its `position: fixed` narration bar is a
- * landmark with four controls of its own. All of that in both themes, at desktop
- * and phone width.
+ * landmark with four controls of its own; the final Challenge is then driven
+ * through a result and an error. All of that in the lab's reachable dark theme,
+ * at desktop and phone width.
  *
  * No permissions are granted because this lab touches no permissioned API — the
  * only `navigator`/`crypto` call is `crypto.getRandomValues`.

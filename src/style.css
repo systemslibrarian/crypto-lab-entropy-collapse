@@ -656,6 +656,57 @@ details.disclosure li {
   font-size: 0.92rem;
 }
 
+/* Shared rollout additions: the slim entry follows the unchanged hero; the
+ * workspace is the final exhibit, and reading remains outside <main>. */
+.challenge-callout {
+  margin: 0.9rem 0 1.25rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background-color: color-mix(in oklab, var(--accent) 8%, var(--panel));
+}
+.challenge-callout a {
+  color: var(--accent-text);
+  font-weight: 800;
+  text-decoration: none;
+}
+.challenge-callout a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+.challenge-shell {
+  scroll-margin-top: 5rem;
+}
+.challenge-shell.student-workspace {
+  --student-accent: var(--accent);
+  --student-accent-hover: var(--accent-text);
+  --student-surface: var(--panel);
+  --student-surface-2: var(--panel-2);
+  --student-border: var(--control-border);
+  --student-text: var(--text);
+  --student-muted: var(--text-dim);
+}
+.reading-section {
+  max-width: 1120px;
+  margin: 0 auto 2rem;
+  padding: 1.35rem clamp(1rem, 4vw, 2.5rem);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background-color: var(--panel);
+}
+.reading-section h2 {
+  display: inline-block;
+  margin: 0;
+  padding-bottom: 0.35rem;
+  border-bottom: 3px solid var(--accent);
+}
+.reading-section > p { color: var(--text-dim); }
+.reading-section a,
+.reading-refs {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
 .callout {
   border: 1px solid var(--accent);
   border-left-width: 4px;

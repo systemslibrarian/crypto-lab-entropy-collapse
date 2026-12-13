@@ -1,0 +1,8 @@
+{
+  "mac_hex": "525400123456",
+  "base_time_sec": 1600000000,
+  "unknown_bits": 12,
+  "secret_index": 3141,
+  "public_nonce_hex": "55ada289f1ea8184455d483359d0ce10",
+  "session_key_hex": "96fae30c54238fa3e5de0272df1bea5425cb0b6e426fca46767ea626d239eaf7"
+}
