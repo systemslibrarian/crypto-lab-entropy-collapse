@@ -1,125 +1,125 @@
 {
-  "recordedAt": "2026-12-23T23:43:53.622Z",
+  "recordedAt": "2026-12-23T23:46:48.693Z",
   "baselinePassed": true,
-  "baselineArtifactSha256": "f8c9e5a8226051254ce8b18701b262b4c95e130b624989c6a9acf2771ed61e51",
+  "baselineArtifactSha256": "717cd405f835c864657079ae6aa83adeaf1eaa460a132f95a5f5e0528a79a27f",
   "sourceSha256": "bafc54aa591fbeec422215c866b9d801e2ca914397e0eda44096bb36cd12737a",
   "mutations": [
     {
       "name": "oracle confirmation omitted from win",
       "owner": "wins only for the exact key after the matching candidate is confirmed",
-      "mutantArtifactSha256": "6b738bf66787f99e96d2be454f3270b53b7f9067000cb77931980b1fc146b79d",
+      "mutantArtifactSha256": "6a02d766db1ba8636b81e6ed688622e1350e9f3e128ff1222ee8ae3d06bc63c9",
       "killed": true
     },
     {
       "name": "wrong key marked exact",
       "owner": "rejects a wrong key and malformed results with their actual cause",
-      "mutantArtifactSha256": "2cff00127ef34676ada3c8dd7be32e05de77300b3c17f253250933f4afe617d9",
+      "mutantArtifactSha256": "d7bc5c732cf191f11e54c2c764a782745d1085e2652e85a030b7ceaf57e3de83",
       "killed": true
     },
     {
       "name": "wrong candidate accepted as confirmed",
       "owner": "wins only for the exact key after the matching candidate is confirmed",
-      "mutantArtifactSha256": "f95c8c4fc73896641af9826cec7b643da9e1da34f46b20cd19eef036e8009705",
+      "mutantArtifactSha256": "80c969a190912f27c219baca4ea0341b151f5933e1334b9665d3c895a6e462e7",
       "killed": true
     },
     {
       "name": "last key byte ignored",
       "owner": "rejects a wrong key and malformed results with their actual cause",
-      "mutantArtifactSha256": "cd83c89baac8905aa708612c7b7815a633deead7a911b6cb15020f72f1388159",
+      "mutantArtifactSha256": "e6b3e0f12db0340f5ddb05154c3353b7dcfb7dc9fcbc061823b3c131417b37d9",
       "killed": true
     },
     {
       "name": "second confirmation query allowed",
       "owner": "enforces one confirmation call and ends the game on an over-budget query",
-      "mutantArtifactSha256": "32a02e37f0c091eed38afb6e4e1ca0e4a55c10a67a9c5da502d9da7eff8bc4a2",
+      "mutantArtifactSha256": "4ad20cf315cc2c572f028955e8e8139bfb7bd5513dff1a60161ce0d2bdeb2ab4",
       "killed": true
     },
     {
       "name": "thirty-one-byte result accepted",
       "owner": "rejects a wrong key and malformed results with their actual cause",
-      "mutantArtifactSha256": "d6a97a8d1c135b2189ebfd4112c4bcb7150a3f233850f63c0096c30230eeec05",
+      "mutantArtifactSha256": "f5252d660ba7b0a229ee9df108f8aeb1a6d6f3f576fd7ed7b34f22319d896ff7",
       "killed": true
     },
     {
       "name": "candidate 4096 accepted",
       "owner": "rejects a wrong key and malformed results with their actual cause",
-      "mutantArtifactSha256": "8955e540b97772424b91c1fe22fb06f2b2f625c90d7bc4d1379a429498800e5f",
+      "mutantArtifactSha256": "d0ce509bd093c3887d0fb855232c9b266dc5c034d312b9f818b852a04bf25e4a",
       "killed": true
     },
     {
       "name": "five-byte MAC platform accepted",
       "owner": "rejects invalid platform samples before exposing an oracle",
-      "mutantArtifactSha256": "e5ff7da9b6cb45436938be0acb205d332dddee5751e6561f0193071364f2cfff",
+      "mutantArtifactSha256": "53ad66c3b4b561dc8864c4170e108822ce6ba7fc849b0090a6ac737d626ecb2b",
       "killed": true
     },
     {
       "name": "candidate 4096 platform sample accepted",
       "owner": "rejects invalid platform samples before exposing an oracle",
-      "mutantArtifactSha256": "c7f17e6aec125fa4deea21cd35ad0203a93c304c0f109784eb30a29d64396610",
+      "mutantArtifactSha256": "bdb504b72213fc1773e55e8081b7dcb8ab062023dfe7fb91fb0981dd52580673",
       "killed": true
     },
     {
       "name": "hidden index fixed at zero",
       "owner": "draws fresh machine values and a uniform hidden index for every game",
-      "mutantArtifactSha256": "99a9c3cd72d67be72edcce3bf7cef3cc9913978087dd6affb49b2e810d1b8b83",
+      "mutantArtifactSha256": "ef75cb12e4103c6d3b610c6d3d4c6042bd1db46623cdacb9af0df5eab30f5c0a",
       "killed": true
     },
     {
       "name": "hidden index drawn from half the space",
       "owner": "draws fresh machine values and a uniform hidden index for every game",
-      "mutantArtifactSha256": "970bde3981f88d1ac30bb990db1d75115d8fa0826e513144267e078693bac7ec",
+      "mutantArtifactSha256": "e929c4177467ce135061eee240c5c2ba709d414d1dd70634df1383e47cab393e",
       "killed": true
     },
     {
       "name": "MAC address not drawn fresh",
       "owner": "draws fresh machine values and a uniform hidden index for every game",
-      "mutantArtifactSha256": "8f50161020c4e50e047aa5864973280ff123619274175a536514182a41ef55d8",
+      "mutantArtifactSha256": "d132ad6213b8f0297dfec53ee5f726ae9d8a01f05e235a0d85c11e9efd68e9e0",
       "killed": true
     },
     {
       "name": "MAC address not locally administered",
       "owner": "draws fresh machine values and a uniform hidden index for every game",
-      "mutantArtifactSha256": "e81655ce74acbdc275efbfa57da24677c3b517305d48577a79f9d69d2dab9af1",
+      "mutantArtifactSha256": "feb92ff958b88ca99e51f74f8c051c7eb9b5199260c658241762a37c47c3dd80",
       "killed": true
     },
     {
       "name": "boot window not drawn fresh",
       "owner": "draws fresh machine values and a uniform hidden index for every game",
-      "mutantArtifactSha256": "09cba84d35cbe54b43168fd96e62bec234744266f48df3dfbce50c9b3d061c73",
+      "mutantArtifactSha256": "74731c89e2622f832b1c0e54b33366ab6634de4a7ce0e2117700401e823c8ce7",
       "killed": true
     },
     {
       "name": "third info call allowed",
       "owner": "allows two public info calls and ends the game on a third",
-      "mutantArtifactSha256": "54b741f0bdf7088fcff93da206c4f33c81042fb383d696e995366efd2d551cd5",
+      "mutantArtifactSha256": "ad2d07edf502d45aef3503c55ba80de784103093f3eae3e1fd8b11f0ae76b9a0",
       "killed": true
     },
     {
       "name": "info reveals the hidden index",
       "owner": "info discloses exactly the public machine values and nothing secret",
-      "mutantArtifactSha256": "c5c3b40b69ecce0b77093dae4656d89098a8a4516af67a884245e675a68b4cb1",
+      "mutantArtifactSha256": "99a7ea5fa0f0e7a9953afb2db34390e56fb8304ef05398dee8488ed765a047bf",
       "killed": true
     },
     {
       "name": "info reports a wrong unknown-bit count",
       "owner": "info discloses exactly the public machine values and nothing secret",
-      "mutantArtifactSha256": "a06fd727530f55046d518f4b84da3587489fafc4a2097715d0e4e62afc863344",
+      "mutantArtifactSha256": "682b0c6c9ef171f46a55cf2ed1dfe98829f681388768cc5ccf8509121bd0d5ee",
       "killed": true
     },
     {
       "name": "confirm returns the hidden nonce for any index",
       "owner": "confirm returns the nonce of the named candidate, not the hidden one",
-      "mutantArtifactSha256": "744ba4de00cafcb6413641d373fd4ed94fc3d381315b3547f9ba90ddf24679ce",
+      "mutantArtifactSha256": "3b2337766c9a760a006732348cbe18aefd2775624a54fef4228d2e2363185d55",
       "killed": true
     },
     {
       "name": "unconfirmed key explained as a wrong key",
       "owner": "explains the first failed condition of each result in plain words",
-      "mutantArtifactSha256": "6d0efce3f355ed896c7b9d77814728b5b6755abb21e5b263e9504b1b1f9f1d0e",
+      "mutantArtifactSha256": "4d30f1d35a6d69dc010a1ca5037e4c29ac83bff8296406db4f1ff94a64abfdf5",
       "killed": true
     }
   ],
   "restored": true,
-  "restoredArtifactSha256": "f8c9e5a8226051254ce8b18701b262b4c95e130b624989c6a9acf2771ed61e51",
+  "restoredArtifactSha256": "717cd405f835c864657079ae6aa83adeaf1eaa460a132f95a5f5e0528a79a27f",
   "allKilled": true
 }

@@ -33,7 +33,7 @@ const exercise: StudentExercise<Uint8Array> = {
   metric: {
     kind: 'recovery',
     explanation:
-      `Success rate = the share of games in which your program returned the exact session key and confirmed the right candidate index. The hidden index has ${SPACE} equally likely values, so a program that confirms one random index wins with a chance of 1/${SPACE}, and a program that guesses the 32 bytes wins with a chance of 2^-256. A search of all ${SPACE} candidates wins every game.`,
+      `Success rate = the share of games in which your program returned the exact session key and confirmed the right candidate index. The hidden index has ${SPACE} equally likely values, so a program that confirms one random index wins with a chance of 1/${SPACE}, and a program that guesses the 32 bytes wins with a chance of 2^-256.`,
   },
   card: withReading('challenge', {
     construction:

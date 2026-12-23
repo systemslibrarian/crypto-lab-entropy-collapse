@@ -82,6 +82,9 @@ test.describe('Python session-key recovery Challenge', () => {
     await expect(reference).toContainText('nonce = oracle.confirm(index)')
     await expect(reference).not.toContainText('oracle.encrypt')
     await expect(reference).not.toContainText('forge')
+    // The card asks what the full search will score: the page must not answer before a run.
+    await expect(page.locator('#student-stat-explanation')).toContainText('1/4,096')
+    await expect(page.locator('#student-stat-explanation')).not.toContainText('every game')
     expect(pyodideRequests).toEqual([])
   })
 

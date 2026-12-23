@@ -75,7 +75,8 @@ the lab's real HMAC_DRBG starts from it alone.
   Chapter 3, the same search would have 2^256 candidates.
 - **The Python kit** (`python/`, also a download on the page) plays the same games offline with
   `python3 run_game.py <your program>`. Your program runs in a separate process and gets only
-  `info()` and `confirm(index)`; the kit's rules, limits and messages are the page's.
+  `info()` and `confirm(index)`. The rules, the limits, the oracle's refusals and the result texts
+  are the page's.
 
 ## When to Use It
 
