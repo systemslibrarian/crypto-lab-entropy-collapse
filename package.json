@@ -6,14 +6,16 @@
   "description": "Seed provenance & RNG state duplication — when two machines share a DRBG seed, they share every secret.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run reading:check && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run && npm run test:python",
     "test:watch": "vitest",
     "test:a11y": "playwright test",
     "test:e2e": "playwright test",
     "test:python": "python3 -B -m unittest discover -s python/tests -v",
-    "test:challenge-mutations": "node scripts/check-challenge-mutations.mjs"
+    "test:challenge-mutations": "node scripts/check-challenge-mutations.mjs",
+    "reading:write": "node scripts/reading-sync.mjs write",
+    "reading:check": "node scripts/reading-sync.mjs check"
   },
   "dependencies": {
     "crypto-lab-hidden-bit": "github:systemslibrarian/crypto-lab-hidden-bit#b70969fc88ded0ca8c983a9d1874f720072fbbd8"

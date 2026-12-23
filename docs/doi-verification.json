@@ -1,0 +1,71 @@
+{
+  "checkedUtc": "2026-12-13",
+  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 13 December 2026 DOI metadata check already recorded in this repository. No new lookup was made when this file was written.",
+  "records": [
+    {
+      "doi": "10.6028/NIST.SP.800-90Ar1",
+      "title": "Recommendation for Random Number Generation Using Deterministic Random Bit Generators",
+      "authors": [
+        "Elaine B. Barker",
+        "John M. Kelsey"
+      ],
+      "year": 2015,
+      "venue": "NIST Special Publication 800-90A Revision 1",
+      "catalogId": "CL11482",
+      "citation": "Elaine B. Barker and John M. Kelsey, “Recommendation for Random Number Generation Using Deterministic Random Bit Generators,” NIST Special Publication 800-90A Revision 1, 2015.",
+      "metadataSource": "DOI metadata, as recorded in this repository on 13 December 2026",
+      "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.1145/2976749.2978369",
+      "title": "Practical Detection of Entropy Loss in Pseudo-Random Number Generators",
+      "authors": [
+        "Felix Dörre",
+        "Vladimir Klebanov"
+      ],
+      "year": 2016,
+      "venue": "Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security",
+      "pages": "678-689",
+      "catalogId": "CL11361",
+      "citation": "Felix Dörre and Vladimir Klebanov, “Practical Detection of Entropy Loss in Pseudo-Random Number Generators,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 678–689.",
+      "metadataSource": "DOI metadata, as recorded in this repository on 13 December 2026",
+      "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.6028/NIST.SP.800-90B",
+      "title": "Recommendation for the Entropy Sources Used for Random Bit Generation",
+      "authors": [
+        "Meltem Sönmez Turan",
+        "Elaine Barker",
+        "John Kelsey",
+        "Kerry A. McKay",
+        "Mary L. Baish",
+        "Mike Boyle"
+      ],
+      "year": 2018,
+      "venue": "NIST Special Publication 800-90B",
+      "catalogId": "CL11467",
+      "citation": "Meltem Sönmez Turan, Elaine Barker, John Kelsey, Kerry A. McKay, Mary L. Baish and Mike Boyle, “Recommendation for the Entropy Sources Used for Random Bit Generation,” NIST Special Publication 800-90B, 2018.",
+      "metadataSource": "DOI metadata, as recorded in this repository on 13 December 2026",
+      "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.1145/1644893.1644896",
+      "title": "When private keys are public",
+      "authors": [
+        "Scott Yilek",
+        "Eric Rescorla",
+        "Hovav Shacham",
+        "Brandon Enright",
+        "Stefan Savage"
+      ],
+      "year": 2009,
+      "venue": "Proceedings of the 9th ACM SIGCOMM Conference on Internet Measurement",
+      "pages": "15-27",
+      "catalogId": "CL21380",
+      "citation": "Scott Yilek, Eric Rescorla, Hovav Shacham, Brandon Enright and Stefan Savage, “When private keys are public,” Proceedings of the 9th ACM SIGCOMM Conference on Internet Measurement, 2009, pp. 15–27.",
+      "metadataSource": "DOI metadata, as recorded in this repository on 13 December 2026",
+      "checkedUtc": "2026-12-13"
+    }
+  ]
+}

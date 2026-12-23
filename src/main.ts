@@ -5,9 +5,9 @@ import { entropyPanel } from './ui/entropyPanel'
 import { forkPanel } from './ui/forkPanel'
 import { reseedPanel } from './ui/reseedPanel'
 import { historyPanel } from './ui/historyPanel'
+import { exhibitStrip, trackExhibitStrip } from './ui/strip'
 import { createGuidedTour } from './ui/tour'
 import { el } from './ui/dom'
-import { readingSectionMarkup } from './reading'
 
 const app = document.getElementById('app')
 if (!app) throw new Error('#app mount point missing')
@@ -25,10 +25,13 @@ const challengeShell = el('section', {
   el('p', { class: 'challenge-loading' }, ['Loading the Python workspace…']),
 ])
 
-// Render order matches the chapter numbering and the through-line: 1..5.
+const strip = exhibitStrip()
+
+// Render order matches the chapter numbering, the strip and the through-line: 1..5.
 app.append(
   hero(),
   challengeCallout,
+  strip,
   intro(),
   throughLine(),
   clonePanel(),
@@ -51,10 +54,7 @@ const constructionNote = document.createElement('div');
 constructionNote.innerHTML = `<section class="research-context" id="rbg-constructions" style="padding:1.25rem;margin-top:1.5rem;line-height:1.7"><h2>Connect source evidence to RBG construction</h2><p><a style="color:inherit;text-decoration:underline" href="https://systemslibrarian.github.io/crypto-lab-drbg-arena/#construction-context">DRBG Arena’s 90C class chooser</a> distinguishes RBG1 external one-time initialization, RBG2 entropy-backed DRBGs, RBG3 full-entropy constructions and same-platform RBGC trees. These names describe system requirements, not certification of this browser model. Preserve source-health and entropy-accounting evidence; conditioning or deterministic expansion cannot create entropy. See <a style="color:inherit;text-decoration:underline" href="https://csrc.nist.gov/pubs/sp/800/90/c/final" target="_blank" rel="noopener noreferrer">SP 800-90C final (25 September 2025)</a>. Reviewed 12 October 2026.</p></section>`;
 app.append(constructionNote.firstElementChild!);
 app.append(challengeShell)
-
-const reading = document.getElementById('lecture-reading')
-if (!reading) throw new Error('#lecture-reading mount point missing')
-reading.innerHTML = readingSectionMarkup()
+trackExhibitStrip(strip)
 
 // The workspace loads when a Challenge link is used or when a reader scrolls near the
 // Challenge, Further reading or the footer: a reader who scrolls down must never meet a
@@ -87,7 +87,7 @@ if ('IntersectionObserver' in window) {
   nearChallenge = new IntersectionObserver((entries) => {
     if (entries.some((entry) => entry.isIntersecting)) void mountChallenge()
   }, { rootMargin: '600px 0px' })
-  for (const target of [challengeShell, reading, document.querySelector('footer')]) {
+  for (const target of [challengeShell, document.getElementById('further-reading'), document.querySelector('footer')]) {
     if (target) nearChallenge.observe(target)
   }
 } else {
@@ -102,7 +102,17 @@ function routeChallengeHash(): void {
     void mountChallenge().then(() => challengeShell.scrollIntoView({ block: 'start' }))
     return
   }
-  if (location.hash.length > 1) document.querySelector(location.hash)?.scrollIntoView()
+  // The Further reading section's old address, kept for shared links.
+  if (location.hash === '#lecture-reading') {
+    history.replaceState(null, '', `${location.pathname}${location.search}#further-reading`)
+  }
+  const target = location.hash.length > 1 ? document.querySelector(location.hash) : null
+  target?.scrollIntoView()
+  // Further reading and Related demos stand below the Challenge, which loads when they come near
+  // and pushes them down: go to the target again once the page has its final height.
+  if (target && challengeShell.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING) {
+    void mountChallenge().then(() => target.scrollIntoView())
+  }
 }
 
 challengeCallout.querySelector('a')?.addEventListener('click', () => { void mountChallenge() })

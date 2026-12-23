@@ -1,0 +1,6 @@
+[
+  {"id": "ecdsa-forge", "title": "ECDSA Forge"},
+  {"id": "drbg-arena", "title": "DRBG Arena"},
+  {"id": "corrupted-oracle", "title": "Corrupted Oracle"},
+  {"id": "time-trust", "title": "Time Trust"}
+]

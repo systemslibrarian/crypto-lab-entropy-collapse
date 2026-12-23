@@ -142,16 +142,42 @@
     else dedupeBanner();
   })();
 </script>
-    <main id="app"></main>
+    <!-- One content column: <main> (hero, strip, exhibits and Challenge, drawn by src/main.ts), then
+         Further reading, Related demos and the verse, all on the same left and right edges. -->
+    <div class="page-column">
+      <main id="app"></main>
+<!-- BEGIN GENERATED FURTHER READING -->
 
-    <section id="lecture-reading" class="reading-section" aria-labelledby="lecture-reading-title"></section>
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Clone the machine, clone every secret, The reseed that was not, Challenge.</strong> Elaine B. Barker and John M. Kelsey, “Recommendation for Random Number Generation Using Deterministic Random Bit Generators,” NIST Special Publication 800-90A Revision 1, 2015. <a href="https://doi.org/10.6028/NIST.SP.800-90Ar1" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.SP.800-90Ar1</a>. Clone the machine, clone every secret: The state and generate procedures show why equal complete state plus equal future inputs and request schedules produces equal output. The reseed that was not: The reseed procedure makes fresh entropy input a precondition rather than something a counter reset can supply. Challenge: The HMAC_DRBG instantiate and generate algorithms are the exact deterministic mechanism the exercise reproduces.</li>
+      <li><strong>Clone the machine, clone every secret, fork() safety.</strong> Felix Dörre and Vladimir Klebanov, “Practical Detection of Entropy Loss in Pseudo-Random Number Generators,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 678–689. <a href="https://doi.org/10.1145/2976749.2978369" target="_blank" rel="noopener noreferrer">doi:10.1145/2976749.2978369</a>. Clone the machine, clone every secret: The state-compromise model explains how entropy loss can remain invisible in individual output streams. fork() safety: The fork analysis treats duplicated generator state as a concrete operational route to repeated output.</li>
+      <li><strong>Starve the seed, enumerate the key, The reseed that was not, Challenge.</strong> Meltem Sönmez Turan, Elaine Barker, John Kelsey, Kerry A. McKay, Mary L. Baish and Mike Boyle, “Recommendation for the Entropy Sources Used for Random Bit Generation,” NIST Special Publication 800-90B, 2018. <a href="https://doi.org/10.6028/NIST.SP.800-90B" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.SP.800-90B</a>. Starve the seed, enumerate the key: The source model and min-entropy requirements distinguish input unpredictability from the length of an input buffer. The reseed that was not: The health-test requirements explain why an entropy-source failure must be detected before its output is trusted. Challenge: The entropy-source distinction motivates declaring the toy candidate distribution instead of treating byte count as entropy.</li>
+      <li><strong>Starve the seed, enumerate the key, This already happened, Challenge.</strong> Nadia Heninger, Zakir Durumeric, Eric Wustrow and J. Alex Halderman, “Mining Your Ps and Qs: Detection of Widespread Weak Keys in Network Devices,” 21st USENIX Security Symposium, 2012, pp. 205–220. <a href="https://www.usenix.org/conference/usenixsecurity12/technical-sessions/presentation/heninger" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. Starve the seed, enumerate the key: The embedded-device measurements connect weak boot-time entropy to recoverable RSA and DSA private keys. This already happened: The survey reports the scoped TLS and SSH weak-key measurements reproduced in the incident exhibit. Challenge: The boot-time failure mode motivates the public machine identifiers and bounded early-boot candidate space.</li>
+      <li><strong>This already happened.</strong> Scott Yilek, Eric Rescorla, Hovav Shacham, Brandon Enright and Stefan Savage, “When private keys are public,” Proceedings of the 9th ACM SIGCOMM Conference on Internet Measurement, 2009, pp. 15–27. <a href="https://doi.org/10.1145/1644893.1644896" target="_blank" rel="noopener noreferrer">doi:10.1145/1644893.1644896</a>. This already happened: The enumeration records the Debian key populations and why installing fixed software did not replace already-generated keys.</li>
+    </ul>
+  </section>
 
-    <footer class="scripture-footer">
-      <p>
-        So whether you eat or drink or whatever you do, do it all for the glory of God. — 1
-        Corinthians 10:31
-      </p>
-    </footer>
+<!-- END GENERATED FURTHER READING -->
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/">ECDSA Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-drbg-arena/">DRBG Arena</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-corrupted-oracle/">Corrupted Oracle</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-time-trust/">Time Trust</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+      <footer class="scripture-footer">
+        <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
+      </footer>
+    </div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

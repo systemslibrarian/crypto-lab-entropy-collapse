@@ -41,12 +41,12 @@ input distribution and the output can become guessable.
    ECDSA **signing (authentication) key** by algebra on two signatures — handed off to the
    sibling [ecdsa-forge](https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/), not
    rebuilt here.
-2. **Starve the seed, enumerate the key** *(break-it-yourself)* — a slider drops the seed's
+2. **fork() safety** — a parent seeds, forks, and the child that forgets to reseed emits the
+   parent's next output exactly; the child that reseeds does not.
+3. **Starve the seed, enumerate the key** *(break-it-yourself)* — a slider drops the seed's
    modeled entropy from a uniform 256-bit seed down to a headless boot; the search space collapses from
    2^256 to something enumerable; at or below 2^16 you brute-force the seed **live** against the
    real DRBG and recover the session key it kept secret.
-3. **fork() safety** — a parent seeds, forks, and the child that forgets to reseed emits the
-   parent's next output exactly; the child that reseeds does not.
 4. **The reseed that wasn't** — the public 256-bit wrapper rejects an empty/short entropy
    input before mutation. A separately named raw teaching path deliberately bypasses that
    boundary to model a broken source integration: it resets the counter while an attacker
@@ -132,18 +132,6 @@ the worked solution and a local game runner. It uses only Python's standard libr
 The deployed workspace pins shared component release `2026.12.10.1` at immutable commit
 `b70969fc88ded0ca8c983a9d1874f720072fbbd8` and self-hosts Pyodide `314.0.8`.
 
-## Related Demos
-
-- [ecdsa-forge](https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/) — nonce reuse
-  and nonce collision recovering ECDSA signing keys (the downstream of the clone panel).
-- [drbg-arena](https://systemslibrarian.github.io/crypto-lab-drbg-arena/) — DRBG internals
-  and the SP 800-22 statistical suite (out of scope here).
-- [corrupted-oracle](https://systemslibrarian.github.io/crypto-lab-corrupted-oracle/) — a
-  *deliberately sabotaged* generator (malice, where this lab is accident).
-- [Time Trust](https://systemslibrarian.github.io/crypto-lab-time-trust/) — an
-  unauthenticated clock feeding an authenticated check: the same shape as an unauthenticated
-  seed.
-
 ## Build & Verify
 
 The eight HMAC_DRBG known-answer tests supply fixed inputs and compare the generator’s output against published bytes. There are two cases for each combination of personalization and additional input. These tests check the deterministic mechanism under the covered conditions. Assessing the unpredictability of the original noise source requires evidence about the source itself. [Generator tests](https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/random-number-generators) and [NIST SP 800-90B](https://csrc.nist.gov/pubs/sp/800/90/b/final).
@@ -162,7 +150,7 @@ The eight HMAC_DRBG known-answer tests supply fixed inputs and compare the gener
 - **22 Python tests** of the kit (run by `npm test`): the fixture, the solution, the starter and two
   controls, every refusal of the page, the separate process that keeps the game out of the
   student's reach, the time limit and fresh games.
-- **Production browser gate (25 Playwright specs):** drives the built
+- **Production browser gate (26 Playwright specs):** drives the built
   page in Chromium and asserts what it claims — that both restored servers log byte-identical
   output and that the "N of M IDENTICAL" tally is that comparison; that Server B's fresh
   entropy diverges every field; that each fork child's "N of M bytes match" tally equals the
@@ -174,7 +162,7 @@ The eight HMAC_DRBG known-answer tests supply fixed inputs and compare the gener
   recovery, the negative control and two controls with one part of the idea removed, refusals
   that end the game even when caught, result lifecycle, timeout recovery, runtime-load failure,
   loading the panel when a reader scrolls to it, the Run button's text contrast, code-only
-  sharing, standard placement and legacy deep links.
+  sharing, standard placement and legacy deep links, those of Further reading included.
 - **Accessibility gate:** `@axe-core/playwright` scans the production build in the lab's
   reachable dark theme at desktop and phone widths, including a Challenge result and error,
   for zero WCAG 2.1 A/AA violations; the GitHub Pages deploy is blocked if the gate fails.
@@ -183,26 +171,6 @@ The eight HMAC_DRBG known-answer tests supply fixed inputs and compare the gener
 npm test && npm run build && npm run test:a11y
 ```
 
-## Primary Sources
-
-- **Clone the machine / reseed / Challenge:** Elaine B. Barker and John M. Kelsey,
-  “Recommendation for Random Number Generation Using Deterministic Random Bit Generators,”
-  NIST SP 800-90A Revision 1, 2015 — [doi:10.6028/NIST.SP.800-90Ar1](https://doi.org/10.6028/NIST.SP.800-90Ar1) (Catalog CL11482).
-- **Clone and fork:** Felix Dörre and Vladimir Klebanov, “Practical Detection of Entropy
-  Loss in Pseudo-Random Number Generators,” ACM CCS, 2016, pp. 678–689 —
-  [doi:10.1145/2976749.2978369](https://doi.org/10.1145/2976749.2978369) (Catalog CL11361).
-- **Entropy source / reseed / Challenge:** Meltem Sönmez Turan, Elaine Barker, John Kelsey,
-  Kerry A. McKay, Mary L. Baish and Mike Boyle, “Recommendation for the Entropy Sources
-  Used for Random Bit Generation,” NIST SP 800-90B, 2018 —
-  [doi:10.6028/NIST.SP.800-90B](https://doi.org/10.6028/NIST.SP.800-90B) (Catalog CL11467).
-- **Entropy source / history / Challenge:** Nadia Heninger, Zakir Durumeric, Eric Wustrow
-  and J. Alex Halderman, “Mining Your Ps and Qs: Detection of Widespread Weak Keys in
-  Network Devices,” 21st USENIX Security Symposium, 2012, pp. 205–220 —
-  [Official source (no DOI)](https://www.usenix.org/conference/usenixsecurity12/technical-sessions/presentation/heninger) (Catalog CL21358).
-- **Debian incident history:** Scott Yilek, Eric Rescorla, Hovav Shacham, Brandon Enright
-  and Stefan Savage, “When private keys are public,” ACM IMC, 2009, pp. 15–27 —
-  [doi:10.1145/1644893.1644896](https://doi.org/10.1145/1644893.1644896) (Catalog CL21380).
-
 ## Performance
 
 Seed enumeration runs the real DRBG per candidate at roughly 10,000 candidates/second in a
@@ -210,12 +178,49 @@ browser, chunked so the UI stays responsive. Live recovery is capped at a 2^16 s
 (a few seconds); larger spaces report their projected time and are deliberately left un-run
 to show where safety begins.
 
+## System construction bridge
+
+The live demo now links the [SP 800-90C final](https://csrc.nist.gov/pubs/sp/800/90/c/final) construction classes to source health, conditioning and fresh-input dependencies. DRBG Arena’s class chooser is a source-request model, not a validated RBG or a replacement for the existing compromise experiments.
+
+## Further Reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Clone the machine, clone every secret, The reseed that was not, Challenge.** Elaine B. Barker and John M. Kelsey, “Recommendation for Random Number Generation Using Deterministic Random Bit Generators,” NIST Special Publication 800-90A Revision 1, 2015. [doi:10.6028/NIST.SP.800-90Ar1](https://doi.org/10.6028/NIST.SP.800-90Ar1). Clone the machine, clone every secret: The state and generate procedures show why equal complete state plus equal future inputs and request schedules produces equal output. The reseed that was not: The reseed procedure makes fresh entropy input a precondition rather than something a counter reset can supply. Challenge: The HMAC_DRBG instantiate and generate algorithms are the exact deterministic mechanism the exercise reproduces.
+- **Clone the machine, clone every secret, fork() safety.** Felix Dörre and Vladimir Klebanov, “Practical Detection of Entropy Loss in Pseudo-Random Number Generators,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 678–689. [doi:10.1145/2976749.2978369](https://doi.org/10.1145/2976749.2978369). Clone the machine, clone every secret: The state-compromise model explains how entropy loss can remain invisible in individual output streams. fork() safety: The fork analysis treats duplicated generator state as a concrete operational route to repeated output.
+- **Starve the seed, enumerate the key, The reseed that was not, Challenge.** Meltem Sönmez Turan, Elaine Barker, John Kelsey, Kerry A. McKay, Mary L. Baish and Mike Boyle, “Recommendation for the Entropy Sources Used for Random Bit Generation,” NIST Special Publication 800-90B, 2018. [doi:10.6028/NIST.SP.800-90B](https://doi.org/10.6028/NIST.SP.800-90B). Starve the seed, enumerate the key: The source model and min-entropy requirements distinguish input unpredictability from the length of an input buffer. The reseed that was not: The health-test requirements explain why an entropy-source failure must be detected before its output is trusted. Challenge: The entropy-source distinction motivates declaring the toy candidate distribution instead of treating byte count as entropy.
+- **Starve the seed, enumerate the key, This already happened, Challenge.** Nadia Heninger, Zakir Durumeric, Eric Wustrow and J. Alex Halderman, “Mining Your Ps and Qs: Detection of Widespread Weak Keys in Network Devices,” 21st USENIX Security Symposium, 2012, pp. 205–220. [Official source (no DOI)](https://www.usenix.org/conference/usenixsecurity12/technical-sessions/presentation/heninger). Starve the seed, enumerate the key: The embedded-device measurements connect weak boot-time entropy to recoverable RSA and DSA private keys. This already happened: The survey reports the scoped TLS and SSH weak-key measurements reproduced in the incident exhibit. Challenge: The boot-time failure mode motivates the public machine identifiers and bounded early-boot candidate space.
+- **This already happened.** Scott Yilek, Eric Rescorla, Hovav Shacham, Brandon Enright and Stefan Savage, “When private keys are public,” Proceedings of the 9th ACM SIGCOMM Conference on Internet Measurement, 2009, pp. 15–27. [doi:10.1145/1644893.1644896](https://doi.org/10.1145/1644893.1644896). This already happened: The enumeration records the Debian key populations and why installing fixed software did not replace already-generated keys.
+
+<!-- END GENERATED FURTHER READING -->
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [ECDSA Forge](https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/)
+- [DRBG Arena](https://systemslibrarian.github.io/crypto-lab-drbg-arena/)
+- [Corrupted Oracle](https://systemslibrarian.github.io/crypto-lab-corrupted-oracle/)
+- [Time Trust](https://systemslibrarian.github.io/crypto-lab-time-trust/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+### How the related labs connect to this one
+
+- [ecdsa-forge](https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/) — nonce reuse
+  and nonce collision recovering ECDSA signing keys (the downstream of the clone panel).
+- [drbg-arena](https://systemslibrarian.github.io/crypto-lab-drbg-arena/) — DRBG internals
+  and the SP 800-22 statistical suite (out of scope here).
+- [corrupted-oracle](https://systemslibrarian.github.io/crypto-lab-corrupted-oracle/) — a
+  *deliberately sabotaged* generator (malice, where this lab is accident).
+- [Time Trust](https://systemslibrarian.github.io/crypto-lab-time-trust/) — an
+  unauthenticated clock feeding an authenticated check: the same shape as an unauthenticated
+  seed.
+
 ---
 
 *Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
-## System construction bridge
-
-The live demo now links the [SP 800-90C final](https://csrc.nist.gov/pubs/sp/800/90/c/final) construction classes to source health, conditioning and fresh-input dependencies. DRBG Arena’s class chooser is a source-request model, not a validated RBG or a replacement for the existing compromise experiments.

@@ -48,11 +48,13 @@ test.describe('Python session-key recovery Challenge', () => {
     await expect(page.locator('.cl-hero + .challenge-callout a')).toHaveText(
       '🎯 Challenge — write your own attack in Python and measure it →',
     )
+    await expect(page.locator('.challenge-callout + .exhibit-strip a')).toHaveCount(6)
+    await expect(page.locator('.exhibit-strip a').last()).toHaveAttribute('href', '#challenge')
     await expect(page.locator('main > section').last()).toHaveId('challenge')
-    await expect(page.locator('#lecture-reading')).toBeVisible()
-    await expect(page.locator('main #lecture-reading')).toHaveCount(0)
-    await expect(page.locator('#lecture-reading h2')).toHaveText('Further reading')
-    await expect(page.locator('#lecture-reading li')).toHaveCount(5)
+    await expect(page.locator('#further-reading')).toBeVisible()
+    await expect(page.locator('main #further-reading')).toHaveCount(0)
+    await expect(page.locator('#further-reading h2')).toHaveText('Further reading')
+    await expect(page.locator('#further-reading li')).toHaveCount(5)
     expect(pyodideRequests).toEqual([])
 
     for (const anchor of ['student-adversary', 'attack-challenge', 'challenge']) {
@@ -65,6 +67,7 @@ test.describe('Python session-key recovery Challenge', () => {
     await expect(page.locator('.challenge-kind')).toHaveText('Recover')
     await expect(page.locator('.challenge-level')).toHaveText('Intermediate')
     await expect(page.locator('#challenge')).toHaveAttribute('data-language', 'python')
+    await expect(page.locator('#challenge')).toHaveAttribute('data-runner-release', '2026.12.10.1')
     await expect(page.locator('input[name="student-language"]')).toHaveCount(0)
     await expect(page.locator('#student-code')).toHaveValue(/^def recover\(oracle\) -> bytes:/)
     expect(
@@ -80,6 +83,21 @@ test.describe('Python session-key recovery Challenge', () => {
     await expect(reference).not.toContainText('oracle.encrypt')
     await expect(reference).not.toContainText('forge')
     expect(pyodideRequests).toEqual([])
+  })
+
+  test('the old and the new address of Further reading land on it, also after the Challenge above it has loaded', async ({ page }) => {
+    for (const anchor of ['lecture-reading', 'further-reading']) {
+      await page.goto('about:blank')
+      await page.goto(`./#${anchor}`)
+      await expect(page).toHaveURL(/#further-reading$/)
+      await expect(page.locator('#student-code')).toBeAttached({ timeout: 60_000 })
+      // Its top edge stands just under the sticky top bar: not behind it, and not pushed down.
+      await expect.poll(() => page.evaluate(() => {
+        const bar = document.querySelector('.cl-topbar')!.getBoundingClientRect().bottom
+        const top = document.querySelector('#further-reading')!.getBoundingClientRect().top
+        return top >= bar && top <= bar + 60
+      }), anchor).toBe(true)
+    }
   })
 
   test('the Challenge loads when a reader scrolls to it or jumps to the end, and a failed load says so', async ({ page, context }) => {
