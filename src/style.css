@@ -685,6 +685,26 @@ details.disclosure li {
   --student-border: var(--control-border);
   --student-text: var(--text);
   --student-muted: var(--text-dim);
+  /* Headings in the lab's own sans-serif, as everywhere else on the page. */
+  --student-display: var(--sans);
+  /* "Run experiment": white on the lab's accent, as the lab's own action buttons (4.9:1).
+     The shared default ink (#160b07) measured 3.9:1 on this accent. */
+  --student-accent-ink: var(--ink-on-accent);
+}
+/* On hover the shared style switches to the light amber, where white text measures 2.1:1.
+   Darken the accent instead. */
+#challenge .action-btn.primary:hover {
+  background-color: color-mix(in oklab, var(--accent) 82%, #000);
+}
+/* Many code fonts join -> <= == into one sign that a beginner cannot type. */
+#challenge,
+#challenge :is(#student-code, input, select, pre, code) {
+  font-variant-ligatures: none;
+}
+.challenge-load-error {
+  margin: 0.5rem 0 0;
+  color: var(--text);
+  font-weight: 700;
 }
 .reading-section {
   max-width: 1120px;

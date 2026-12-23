@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
 const SOLUTION = readFileSync(new URL('../python/solutions/seed_search.py', import.meta.url), 'utf8')
@@ -7,6 +8,18 @@ const NEGATIVE = `def recover(oracle) -> bytes:
     oracle.confirm(0)
     return bytes(32)
 `
+// Controls: the worked solution with one part of the idea removed.
+const CONTROL_NO_CONFIRM = SOLUTION.replace('oracle.confirm(index)  #', '#')
+const CONTROL_NO_SEARCH = SOLUTION.replace('range(1 << public["unknown_bits"])', 'range(1)')
+// The page reads a whole float as an integer and a list of 32 numbers as bytes; python/oracle.py does the same.
+const PAGE_CONVERSIONS = SOLUTION
+  .replace('oracle.confirm(index)  #', 'oracle.confirm(float(index))  #')
+  .replace('            return key', '            return list(key)')
+// A broken rule ends the game, even when the program catches the error and then plays well.
+const CAUGHT_ERROR = SOLUTION.replace(
+  '    public = oracle.info()',
+  '    public = oracle.info()\n    try:\n        oracle.confirm(-1)\n    except Exception:\n        pass',
+)
 
 async function enter(page: Page): Promise<void> {
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -60,7 +73,36 @@ test.describe('Python session-key recovery Challenge', () => {
       ),
     ).toEqual(['title', 'goal', 'intro', 'reference', 'editor', 'execution', 'results', 'solution', 'share', 'kit'])
     await expect(page.locator('#student-python-kit a')).toHaveAttribute('href', 'entropy-collapse-python-kit.zip')
+    const reference = page.locator('#student-python-reference')
+    await expect(reference).toContainText('def recover(oracle) -> bytes:')
+    await expect(reference).toContainText('public = oracle.info()')
+    await expect(reference).toContainText('nonce = oracle.confirm(index)')
+    await expect(reference).not.toContainText('oracle.encrypt')
+    await expect(reference).not.toContainText('forge')
     expect(pyodideRequests).toEqual([])
+  })
+
+  test('the Challenge loads when a reader scrolls to it or jumps to the end, and a failed load says so', async ({ page, context }) => {
+    await page.goto('.')
+    await expect(page.locator('#student-code')).toHaveCount(0)
+    await page.locator('#challenge').scrollIntoViewIfNeeded()
+    await expect(page.locator('#student-code')).toBeVisible({ timeout: 60_000 })
+
+    const end = await context.newPage()
+    await end.goto('.')
+    await expect(end.locator('#student-code')).toHaveCount(0)
+    await end.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await expect(end.locator('#student-code')).toBeAttached({ timeout: 60_000 })
+    await end.close()
+
+    const broken = await context.newPage()
+    await broken.route('**/assets/student-challenge-*.js', (route) => route.fulfill({ status: 404, body: 'gone' }))
+    await broken.goto('./#challenge')
+    await expect(broken.locator('#challenge [role="alert"]')).toHaveText(
+      'The Challenge workspace could not be loaded. Check your connection and reload the page.',
+    )
+    await expect(broken.locator('#challenge .challenge-loading')).toHaveCount(0)
+    await broken.close()
   })
 
   test('the bounded seed search recovers every sampled key and the negative control never wins', async ({ page }) => {
@@ -71,6 +113,40 @@ test.describe('Python session-key recovery Challenge', () => {
     expect(await page.locator('#student-state').getAttribute('data-run-id')).not.toBe(firstId)
     await expect(page.locator('#student-stat-explanation')).toContainText('1/4,096')
     await expect(page.locator('#student-stat-explanation')).toContainText('2^-256')
+  })
+
+  test('the Run experiment button keeps 4.5:1 text contrast at rest and on hover', async ({ page }) => {
+    await enter(page)
+    await page.mouse.move(0, 0)
+    for (const state of ['rest', 'hover']) {
+      if (state === 'hover') await page.locator('#student-run').hover()
+      const result = await new AxeBuilder({ page }).include('#student-run').withRules(['color-contrast']).analyze()
+      expect(result.violations, state).toEqual([])
+      expect(result.passes.map((rule) => rule.id), state).toContain('color-contrast')
+    }
+  })
+
+  test('controls: without the confirm call or without the search, the same program loses', async ({ page }) => {
+    expect(CONTROL_NO_CONFIRM).not.toBe(SOLUTION)
+    expect(CONTROL_NO_SEARCH).not.toBe(SOLUTION)
+    await enter(page)
+    expect(await runBatch(page, CONTROL_NO_CONFIRM, 10)).toBe(0)
+    await expect(page.locator('#student-trial')).toContainText('did not call oracle.confirm with the matching candidate index')
+    // Searching candidate 0 only wins when the hidden index is 0: 1 game in 4,096. Two or more
+    // wins in 10 games has a probability below 3 in a million.
+    expect(await runBatch(page, CONTROL_NO_SEARCH, 10)).toBeLessThanOrEqual(1)
+  })
+
+  test('a caught error still ends the game, and whole floats and byte lists count as the kit counts them', async ({ page }) => {
+    expect(CAUGHT_ERROR).not.toBe(SOLUTION)
+    expect(PAGE_CONVERSIONS).not.toBe(SOLUTION)
+    await enter(page)
+    await page.locator('#student-code').fill(CAUGHT_ERROR)
+    await page.locator('#student-run').click()
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 180_000 })
+    await expect(page.locator('#student-state')).toContainText('candidate index must be from 0 through 4095')
+    await expect(page.locator('#student-completed')).toHaveText('0')
+    expect(await runBatch(page, PAGE_CONVERSIONS, 10)).toBe(10)
   })
 
   test('edits retire results, no-op events preserve them, reruns are fresh and duplicates are ignored', async ({ page }) => {

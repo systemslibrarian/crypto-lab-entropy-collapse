@@ -24,8 +24,9 @@ input distribution and the output can become guessable.
   generated per session, in memory, and never stored or transmitted. The recoveries you
   run are genuine brute force against the real generator — they are only feasible because
   the *seed space* is modelled as small, never because a primitive is weak.
-- **Challenge:** write `recover(oracle) -> bytes` in Python, run it against fresh
-  twelve-bit boot-seed trials, and measure exact recovery of the next 32-byte session key.
+- **Challenge:** write `recover(oracle) -> bytes` in Python, run it against fresh machines
+  whose boot seed has only 12 unknown bits, and measure how often it returns the exact
+  32-byte session key.
 - **Verdict separation:** every panel shows two independent indicators — the
   **cryptographic result** (the DRBG is correct) and the **security verdict** (the system
   is compromised). Color tracks system integrity, so a byte-identical "match" renders as an
@@ -52,8 +53,29 @@ input distribution and the output can become guessable.
    keeps predicting, because no fresh entropy went in.
 5. **This already happened** — the Debian OpenSSL PRNG (CVE-2008-0166) and the 2012 "Mining
    Your Ps and Qs" survey, stated with exact numbers.
-6. **Challenge** — enumerate the same declared boot-material model in student-written Python,
-   confirm one matching seed candidate, and return the next HMAC_DRBG session key exactly.
+6. **Challenge** — search the same boot-material model in your own Python program, confirm the
+   one matching seed candidate, and return the next HMAC_DRBG session key exactly.
+
+## Challenge: recover the next session key
+
+Every game makes a new machine with a random MAC address, a random boot window in the last
+24 hours and a hidden candidate index from 0 to 4,095 (11 bits of PID and 1 bit of boot time).
+The seed is SHA-256 of MAC ‖ boot time (4 bytes, big-endian) ‖ PID (2 bytes, big-endian), and
+the lab's real HMAC_DRBG starts from it alone.
+
+- **Your program receives** an `oracle` with `info()` (the MAC, the start of the boot window,
+  the 12 unknown bits, the 16-byte public nonce, the key length and the budget; at most 2 calls)
+  and `confirm(index)` (the 16-byte nonce of one candidate; 1 call).
+- **It returns** the 32-byte session key: the generator's next output after the public nonce.
+- **It wins** when the key is exact and it called `confirm` with the hidden index. A broken rule,
+  an error or more than 4 seconds ends the game as an error, never as a win.
+- **Predicted results:** the worked search of all 4,096 candidates wins 10 of 10 games. The
+  starter wins none. Without the search, a program that confirms one random index wins with a
+  chance of 1/4,096, and a guessed key with a chance of 2^-256. With the 32-byte CSPRNG seed of
+  Chapter 3, the same search would have 2^256 candidates.
+- **The Python kit** (`python/`, also a download on the page) plays the same games offline with
+  `python3 run_game.py <your program>`. Your program runs in a separate process and gets only
+  `info()` and `confirm(index)`; the kit's rules, limits and messages are the page's.
 
 ## When to Use It
 
@@ -99,14 +121,14 @@ correct and the system is broken — which is the entire lesson.
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # unit tests + KATs
+npm test           # unit tests + KATs, then the Python kit's tests
 npm run build      # type-check + production bundle
 npm run test:a11y  # browser gates against the built site: functional claims + axe WCAG A/AA
-npm run test:python # offline oracle and reference-solution tests
+npm run test:python # the Python kit's tests only
 ```
 
-The downloadable `python/` kit contains the browser-equivalent oracle, fixture, starter,
-reference solution and local game runner. It uses only Python's standard library.
+The downloadable `python/` kit contains the same game as the page, a fixture, the starter,
+the worked solution and a local game runner. It uses only Python's standard library.
 The deployed workspace pins shared component release `2026.12.10.1` at immutable commit
 `b70969fc88ded0ca8c983a9d1874f720072fbbd8` and self-hosts Pyodide `314.0.8`.
 
@@ -126,7 +148,7 @@ The deployed workspace pins shared component release `2026.12.10.1` at immutable
 
 The eight HMAC_DRBG known-answer tests supply fixed inputs and compare the generator’s output against published bytes. There are two cases for each combination of personalization and additional input. These tests check the deterministic mechanism under the covered conditions. Assessing the unpredictability of the original noise source requires evidence about the source itself. [Generator tests](https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/random-number-generators) and [NIST SP 800-90B](https://csrc.nist.gov/pubs/sp/800/90/b/final).
 
-- **45 unit tests (Vitest), all passing**, including:
+- **51 unit tests (Vitest), all passing**, including:
   - **8 NIST CAVP HMAC_DRBG (SHA-256) known-answer vectors** — all four
     personalization × additional-input option groups, each with reseed
     (`src/crypto/nist_drbg_vectors.ts`, run by `src/crypto/hmac_drbg.test.ts`).
@@ -135,9 +157,12 @@ The eight HMAC_DRBG known-answer tests supply fixed inputs and compare the gener
     inheritance, public reseed rejection with unchanged state, failed-source raw-mechanism
     predictability, and live seed recovery against the real DRBG.
   - The Challenge contract, independent browser/Python fixture, exact key and confirmation
-    checks, query budget, malformed returns and invalid platform samples.
-- **5 Python tests**, plus fresh known-good and negative-control runs against the offline kit.
-- **Production browser gate (21 Playwright specs):** drives the built
+    checks, what `info()` discloses, the call limits, fresh random values in every game, the
+    result explanations, malformed returns and invalid platform samples.
+- **22 Python tests** of the kit (run by `npm test`): the fixture, the solution, the starter and two
+  controls, every refusal of the page, the separate process that keeps the game out of the
+  student's reach, the time limit and fresh games.
+- **Production browser gate (25 Playwright specs):** drives the built
   page in Chromium and asserts what it claims — that both restored servers log byte-identical
   output and that the "N of M IDENTICAL" tally is that comparison; that Server B's fresh
   entropy diverges every field; that each fork child's "N of M bytes match" tally equals the
@@ -146,8 +171,10 @@ The eight HMAC_DRBG known-answer tests supply fixed inputs and compare the gener
   meter and sweep-time agree at the quoted 10,000 candidates/second; and that the seed the
   brute force recovers is **SHA-256 of the boot material the page published**, found at the
   guess index its own boot-time/PID readout implies. The Challenge specs add real Pyodide
-  recovery, the negative control, result lifecycle, timeout recovery, runtime-load failure,
-  code-only sharing, standard placement and legacy deep links.
+  recovery, the negative control and two controls with one part of the idea removed, refusals
+  that end the game even when caught, result lifecycle, timeout recovery, runtime-load failure,
+  loading the panel when a reader scrolls to it, the Run button's text contrast, code-only
+  sharing, standard placement and legacy deep links.
 - **Accessibility gate:** `@axe-core/playwright` scans the production build in the lab's
   reachable dark theme at desktop and phone widths, including a Challenge result and error,
   for zero WCAG 2.1 A/AA violations; the GitHub Pages deploy is blocked if the gate fails.

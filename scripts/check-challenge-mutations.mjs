@@ -23,6 +23,16 @@ const owners = {
   'candidate 4096 accepted': 'rejects a wrong key and malformed results with their actual cause',
   'five-byte MAC platform accepted': 'rejects invalid platform samples before exposing an oracle',
   'candidate 4096 platform sample accepted': 'rejects invalid platform samples before exposing an oracle',
+  'hidden index fixed at zero': 'draws fresh machine values and a uniform hidden index for every game',
+  'hidden index drawn from half the space': 'draws fresh machine values and a uniform hidden index for every game',
+  'MAC address not drawn fresh': 'draws fresh machine values and a uniform hidden index for every game',
+  'MAC address not locally administered': 'draws fresh machine values and a uniform hidden index for every game',
+  'boot window not drawn fresh': 'draws fresh machine values and a uniform hidden index for every game',
+  'third info call allowed': 'allows two public info calls and ends the game on a third',
+  'info reveals the hidden index': 'info discloses exactly the public machine values and nothing secret',
+  'info reports a wrong unknown-bit count': 'info discloses exactly the public machine values and nothing secret',
+  'confirm returns the hidden nonce for any index': 'confirm returns the nonce of the named candidate, not the hidden one',
+  'unconfirmed key explained as a wrong key': 'explains the first failed condition of each result in plain words',
 }
 
 const mutations = [
@@ -35,6 +45,16 @@ const mutations = [
   ['candidate 4096 accepted', 'raw >= CHALLENGE_SPACE', 'raw > CHALLENGE_SPACE'],
   ['five-byte MAC platform accepted', 'if (mac.length !== 6)', 'if (mac.length !== 5)'],
   ['candidate 4096 platform sample accepted', 'secretIndex >= CHALLENGE_SPACE', 'secretIndex > CHALLENGE_SPACE'],
+  ['hidden index fixed at zero', 'secretIndex: () => randomBelow(CHALLENGE_SPACE),', 'secretIndex: () => 0,'],
+  ['hidden index drawn from half the space', 'secretIndex: () => randomBelow(CHALLENGE_SPACE),', 'secretIndex: () => randomBelow(CHALLENGE_SPACE / 2),'],
+  ['MAC address not drawn fresh', 'crypto.getRandomValues(mac)', 'void mac'],
+  ['MAC address not locally administered', 'mac[0] = (mac[0] & 0xfe) | 0x02', 'mac[0] = mac[0] | 0'],
+  ['boot window not drawn fresh', 'Math.floor(Date.now() / 1000) - randomBelow(86_400)', 'Math.floor(Date.now() / 1000) - 86_400'],
+  ['third info call allowed', 'publicLimit: CHALLENGE_PUBLIC_LIMIT,', 'publicLimit: CHALLENGE_PUBLIC_LIMIT + 1,'],
+  ['info reveals the hidden index', 'public_nonce: observedNonce.slice(),', 'public_nonce: observedNonce.slice(),\n          secret_index: secretIndex,'],
+  ['info reports a wrong unknown-bit count', 'unknown_bits: CHALLENGE_UNKNOWN_BITS,', 'unknown_bits: CHALLENGE_UNKNOWN_BITS - 1,'],
+  ['confirm returns the hidden nonce for any index', 'return candidateNonce(candidateSeed).slice()', 'return (candidate === secretIndex ? candidateNonce(candidateSeed) : observedNonce).slice()'],
+  ['unconfirmed key explained as a wrong key', '? CHALLENGE_DETAILS.unconfirmed', '? CHALLENGE_DETAILS.wrongKey'],
 ]
 
 function run(command, args) {

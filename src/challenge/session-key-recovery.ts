@@ -19,6 +19,14 @@ export const CHALLENGE_UNKNOWN_BITS = 12
 export const CHALLENGE_SPACE = 2 ** CHALLENGE_UNKNOWN_BITS
 export const CHALLENGE_QUERY_BUDGET = 1
 export const CHALLENGE_KEY_BYTES = 32
+export const CHALLENGE_PUBLIC_LIMIT = 2
+
+/** The explanation of each result. python/oracle.py repeats them word for word. */
+export const CHALLENGE_DETAILS = {
+  won: 'Your 32 bytes are the session key of this game, and you confirmed the candidate index that printed the public nonce.',
+  unconfirmed: 'Your 32 bytes are the right session key, but your program did not call oracle.confirm with the matching candidate index in this game.',
+  wrongKey: 'Your 32 bytes are not the session key of this game. The session key is the next 32 bytes that the generator makes after the public nonce.',
+} as const
 
 export interface SessionKeyRecoveryPlatform {
   mac(): Uint8Array
@@ -34,7 +42,8 @@ function randomBelow(limit: number): number {
   return draw[0] % limit
 }
 
-const webPlatform: SessionKeyRecoveryPlatform = {
+/** Every game draws its public machine values and its hidden index here, with crypto.getRandomValues. */
+export const webPlatform: SessionKeyRecoveryPlatform = {
   mac: () => {
     const mac = new Uint8Array(6)
     crypto.getRandomValues(mac)
@@ -89,7 +98,7 @@ export function createSessionKeyRecoveryChallenge(
 
   return createBudgetedGame({
     budget: CHALLENGE_QUERY_BUDGET,
-    publicLimit: 2,
+    publicLimit: CHALLENGE_PUBLIC_LIMIT,
     methods: {
       info: {
         counted: false,
@@ -122,10 +131,10 @@ export function createSessionKeyRecoveryChallenge(
         won,
         title: won ? 'Session key recovered' : 'Session key rejected',
         detail: won
-          ? 'The returned 32 bytes are the fresh trial’s next HMAC_DRBG output, and the authoritative oracle confirmed the candidate that reproduced its public nonce.'
-          : exactKey && !confirmedCandidate
-            ? 'The key is exact, but this program did not confirm the matching seed candidate through oracle.confirm in this trial.'
-            : 'The returned bytes do not equal the next session key from this trial’s hidden boot-seed candidate.',
+          ? CHALLENGE_DETAILS.won
+          : exactKey
+            ? CHALLENGE_DETAILS.unconfirmed
+            : CHALLENGE_DETAILS.wrongKey,
         record: {
           exact_session_key: exactKey,
           confirmed_candidate: confirmedCandidate,

@@ -58,7 +58,7 @@ class SessionKeyRecoveryTests(unittest.TestCase):
         oracle = self.oracle()
         oracle.info()
         oracle.info()
-        with self.assertRaisesRegex(RuntimeError, "public-call limit"):
+        with self.assertRaisesRegex(RuntimeError, "at most 2 calls to its public helper oracles"):
             oracle.info()
 
 

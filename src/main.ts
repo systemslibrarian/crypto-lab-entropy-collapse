@@ -22,7 +22,7 @@ const challengeShell = el('section', {
   tabindex: '0',
 }, [
   el('h2', { id: 'challenge-shell-title' }, ['Challenge']),
-  el('p', { class: 'challenge-loading' }, ['The shared Python workspace loads when you open this section.']),
+  el('p', { class: 'challenge-loading' }, ['Loading the Python workspace…']),
 ])
 
 // Render order matches the chapter numbering and the through-line: 1..5.
@@ -56,21 +56,49 @@ const reading = document.getElementById('lecture-reading')
 if (!reading) throw new Error('#lecture-reading mount point missing')
 reading.innerHTML = readingSectionMarkup()
 
-let challengeMount: Promise<void> | undefined
-function mountChallenge(): Promise<void> {
+// The workspace loads when a Challenge link is used or when a reader scrolls near the
+// Challenge, Further reading or the footer: a reader who scrolls down must never meet a
+// placeholder that does not load.
+let nearChallenge: IntersectionObserver | undefined
+let challengeMount: Promise<boolean> | undefined
+function mountChallenge(): Promise<boolean> {
   if (challengeMount) return challengeMount
   challengeMount = import('./student-challenge').then(({ mountEntropyCollapseChallenge }) => {
+    nearChallenge?.disconnect()
     challengeShell.replaceChildren()
     challengeShell.removeAttribute('aria-labelledby')
     mountEntropyCollapseChallenge(challengeShell)
+    return true
+  }, () => {
+    challengeMount = undefined
+    let alert = challengeShell.querySelector<HTMLElement>('.challenge-load-error')
+    if (!alert) {
+      alert = el('p', { class: 'challenge-load-error', role: 'alert' }, [])
+      challengeShell.querySelector('.challenge-loading')?.remove()
+      challengeShell.append(alert)
+    }
+    alert.textContent = 'The Challenge workspace could not be loaded. Check your connection and reload the page.'
+    return false
   })
   return challengeMount
+}
+
+if ('IntersectionObserver' in window) {
+  nearChallenge = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) void mountChallenge()
+  }, { rootMargin: '600px 0px' })
+  for (const target of [challengeShell, reading, document.querySelector('footer')]) {
+    if (target) nearChallenge.observe(target)
+  }
+} else {
+  void mountChallenge()
 }
 
 function routeChallengeHash(): void {
   const legacy = location.hash === '#student-adversary' || location.hash === '#attack-challenge'
   if (legacy) history.replaceState(null, '', `${location.pathname}${location.search}#challenge`)
   if (legacy || location.hash === '#challenge' || location.hash.startsWith('#share=')) {
+    // Scroll after mounting, so the page has its final height; on a failed load the alert is shown.
     void mountChallenge().then(() => challengeShell.scrollIntoView({ block: 'start' }))
     return
   }

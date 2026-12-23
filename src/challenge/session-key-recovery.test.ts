@@ -1,19 +1,23 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { bytesToHex } from '../crypto/hex'
+import { bytesEqual, bytesToHex } from '../crypto/hex'
 import {
   bootMaterial,
+  candidateNonce,
   publicNonceFromSeed,
   seedFromMaterial,
   sessionKeyFromSeed,
 } from '../entropy/boot'
 import {
+  CHALLENGE_DETAILS,
   CHALLENGE_KEY_BYTES,
+  CHALLENGE_PUBLIC_LIMIT,
   CHALLENGE_QUERY_BUDGET,
   CHALLENGE_SPACE,
   CHALLENGE_UNKNOWN_BITS,
   createSessionKeyRecoveryChallenge,
+  webPlatform,
   type SessionKeyRecoveryPlatform,
 } from './session-key-recovery'
 
@@ -44,6 +48,7 @@ describe('Entropy Collapse session-key-recovery Challenge contract', () => {
     expect(CHALLENGE_SPACE).toBe(4096)
     expect(CHALLENGE_KEY_BYTES).toBe(32)
     expect(CHALLENGE_QUERY_BUDGET).toBe(1)
+    expect(CHALLENGE_PUBLIC_LIMIT).toBe(2)
     expect(1 / CHALLENGE_SPACE).toBeCloseTo(1 / 4096, 16)
   })
 
@@ -113,6 +118,99 @@ describe('Entropy Collapse session-key-recovery Challenge contract', () => {
     await game.oracles.confirm(fixture.secret_index)
     await expect(game.oracles.confirm(fixture.secret_index)).rejects.toThrow(/Over budget.*1 oracle call.*confirm/s)
     await expect(game.finish(fromHex(fixture.session_key_hex))).rejects.toThrow(/ended/)
+  })
+
+  it('info discloses exactly the public machine values and nothing secret', async () => {
+    const game = createSessionKeyRecoveryChallenge(platform())
+    const info = await game.oracles.info([]) as Record<string, unknown>
+    expect(Object.keys(info).sort()).toEqual(
+      ['base_time_sec', 'key_bytes', 'mac', 'public_nonce', 'query_budget', 'unknown_bits'],
+    )
+    expect(bytesToHex(info.mac as Uint8Array)).toBe(fixture.mac_hex)
+    expect(info.base_time_sec).toBe(fixture.base_time_sec)
+    expect(info.unknown_bits).toBe(12)
+    expect(bytesToHex(info.public_nonce as Uint8Array)).toBe(fixture.public_nonce_hex)
+    expect(info.key_bytes).toBe(32)
+    expect(info.query_budget).toBe(1)
+    const shown = JSON.stringify(info, (_key, value: unknown) => value instanceof Uint8Array ? bytesToHex(value) : value)
+    expect(shown).not.toContain(fixture.session_key_hex)
+    expect(Object.values(info)).not.toContain(fixture.secret_index)
+  })
+
+  it('allows two public info calls and ends the game on a third', async () => {
+    const game = createSessionKeyRecoveryChallenge(platform())
+    await game.oracles.info([])
+    await game.oracles.info([])
+    await expect(game.oracles.info([])).rejects.toThrow(/at most 2 calls to its public helper oracles/)
+    await expect(game.oracles.confirm(fixture.secret_index)).rejects.toThrow(/ended/)
+    await expect(game.finish(fromHex(fixture.session_key_hex))).rejects.toThrow(/ended/)
+  })
+
+  it('confirm returns the nonce of the named candidate, not the hidden one', async () => {
+    const model = { mac: fromHex(fixture.mac_hex), baseTimeSec: fixture.base_time_sec, unknownBits: 12 }
+    for (const index of [0, fixture.secret_index - 1, 2048, 4095]) {
+      const game = createSessionKeyRecoveryChallenge(platform())
+      const nonce = await game.oracles.confirm(index) as Uint8Array
+      expect(bytesToHex(nonce)).toBe(bytesToHex(publicNonceFromSeed(seedFromMaterial(bootMaterial(model, index)))))
+      expect(bytesToHex(nonce)).not.toBe(fixture.public_nonce_hex)
+    }
+  })
+
+  it('explains the first failed condition of each result in plain words', async () => {
+    const key = fromHex(fixture.session_key_hex)
+    const cases: Array<[number | undefined, Uint8Array, boolean, string]> = [
+      [fixture.secret_index, key, true, CHALLENGE_DETAILS.won],
+      [undefined, key, false, CHALLENGE_DETAILS.unconfirmed],
+      [0, key, false, CHALLENGE_DETAILS.unconfirmed],
+      [fixture.secret_index, new Uint8Array(32), false, CHALLENGE_DETAILS.wrongKey],
+      [0, new Uint8Array(32), false, CHALLENGE_DETAILS.wrongKey],
+    ]
+    for (const [confirmed, answer, won, detail] of cases) {
+      const game = createSessionKeyRecoveryChallenge(platform())
+      if (confirmed !== undefined) await game.oracles.confirm(confirmed)
+      const outcome = await game.finish(game.parseResult(answer))
+      expect(outcome.won).toBe(won)
+      expect(outcome.title).toBe(won ? 'Session key recovered' : 'Session key rejected')
+      expect(outcome.detail).toBe(detail)
+    }
+    expect(CHALLENGE_DETAILS.unconfirmed).toContain('oracle.confirm')
+  })
+
+  it('draws fresh machine values and a uniform hidden index for every game', async () => {
+    const indices = Array.from({ length: 4000 }, () => webPlatform.secretIndex())
+    expect(indices.every((index) => Number.isInteger(index) && index >= 0 && index < CHALLENGE_SPACE)).toBe(true)
+    expect(new Set(indices).size).toBeGreaterThan(2000)
+    const upperHalf = indices.filter((index) => index >= CHALLENGE_SPACE / 2).length
+    expect(upperHalf).toBeGreaterThan(1700)
+    expect(upperHalf).toBeLessThan(2300)
+
+    const macs = Array.from({ length: 200 }, () => webPlatform.mac())
+    expect(macs.every((mac) => mac.length === 6 && (mac[0] & 0x03) === 0x02)).toBe(true)
+    expect(new Set(macs.map(bytesToHex)).size).toBe(200)
+
+    const now = Math.floor(Date.now() / 1000)
+    const times = Array.from({ length: 200 }, () => webPlatform.baseTimeSec())
+    expect(times.every((time) => time <= now + 1 && time >= now - 86_400)).toBe(true)
+    expect(new Set(times).size).toBeGreaterThan(150)
+
+    const first = await createSessionKeyRecoveryChallenge().oracles.info([]) as { mac: Uint8Array; public_nonce: Uint8Array }
+    const second = await createSessionKeyRecoveryChallenge().oracles.info([]) as { mac: Uint8Array; public_nonce: Uint8Array }
+    expect(bytesToHex(first.mac)).not.toBe(bytesToHex(second.mac))
+    expect(bytesToHex(first.public_nonce)).not.toBe(bytesToHex(second.public_nonce))
+  })
+
+  it('a default game is won by a full search of its 4,096 candidates', async () => {
+    const game = createSessionKeyRecoveryChallenge()
+    const info = await game.oracles.info([]) as { mac: Uint8Array; base_time_sec: number; public_nonce: Uint8Array }
+    const model = { mac: info.mac, baseTimeSec: info.base_time_sec, unknownBits: CHALLENGE_UNKNOWN_BITS }
+    let found = -1
+    for (let index = 0; index < CHALLENGE_SPACE && found < 0; index += 1) {
+      if (bytesEqual(candidateNonce(seedFromMaterial(bootMaterial(model, index))), info.public_nonce)) found = index
+    }
+    expect(found).toBeGreaterThanOrEqual(0)
+    await game.oracles.confirm(found)
+    const outcome = await game.finish(game.parseResult(sessionKeyFromSeed(seedFromMaterial(bootMaterial(model, found)))))
+    expect(outcome.won).toBe(true)
   })
 
   it('rejects invalid platform samples before exposing an oracle', () => {
