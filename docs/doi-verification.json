@@ -1,6 +1,6 @@
 {
-  "checkedUtc": "2026-12-13",
-  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 13 December 2026 DOI metadata check already recorded in this repository. No new lookup was made when this file was written.",
+  "checkedUtc": "2026-12-24",
+  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 13 December 2026 DOI metadata check already recorded in this repository. No new lookup was made when this file was written. The three records checked on 24 December 2026 were verified against OpenAlex, the source each record’s metadataSource names.",
   "records": [
     {
       "doi": "10.6028/NIST.SP.800-90Ar1",
@@ -17,6 +17,24 @@
       "checkedUtc": "2026-12-13"
     },
     {
+      "doi": "10.1145/3133956.3133974",
+      "title": "Verified Correctness and Security of mbedTLS HMAC-DRBG",
+      "authors": [
+        "Katherine Q. Ye",
+        "Matthew Green",
+        "Naphat Sanguansin",
+        "Lennart Beringer",
+        "Adam Petcher",
+        "Andrew W. Appel"
+      ],
+      "year": 2017,
+      "venue": "Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security",
+      "catalogId": "ARX-1708.08542v1",
+      "citation": "Katherine Q. Ye, Matthew Green, Naphat Sanguansin, Lennart Beringer, Adam Petcher and Andrew W. Appel, “Verified Correctness and Security of mbedTLS HMAC-DRBG,” Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security, 2017, pp. 2007–2020.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3133956.3133974"
+    },
+    {
       "doi": "10.1145/2976749.2978369",
       "title": "Practical Detection of Entropy Loss in Pseudo-Random Number Generators",
       "authors": [
@@ -30,6 +48,23 @@
       "citation": "Felix Dörre and Vladimir Klebanov, “Practical Detection of Entropy Loss in Pseudo-Random Number Generators,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 678–689.",
       "metadataSource": "DOI metadata, as recorded in this repository on 13 December 2026",
       "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.1109/sp.2014.42",
+      "title": "Not-So-Random Numbers in Virtualized Linux and the Whirlwind RNG",
+      "authors": [
+        "Adam Everspaugh",
+        "Yan Zhai",
+        "Robert Jellinek",
+        "Thomas Ristenpart",
+        "Michael M. Swift"
+      ],
+      "year": 2014,
+      "venue": "2014 IEEE Symposium on Security and Privacy",
+      "catalogId": "CL12789",
+      "citation": "Adam Everspaugh, Yan Zhai, Robert Jellinek, Thomas Ristenpart and Michael M. Swift, “Not-So-Random Numbers in Virtualized Linux and the Whirlwind RNG,” 2014 IEEE Symposium on Security and Privacy, 2014, pp. 559–574.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sp.2014.42"
     },
     {
       "doi": "10.6028/NIST.SP.800-90B",
@@ -48,6 +83,23 @@
       "citation": "Meltem Sönmez Turan, Elaine Barker, John Kelsey, Kerry A. McKay, Mary L. Baish and Mike Boyle, “Recommendation for the Entropy Sources Used for Random Bit Generation,” NIST Special Publication 800-90B, 2018.",
       "metadataSource": "DOI metadata, as recorded in this repository on 13 December 2026",
       "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.1145/2508859.2516653",
+      "title": "Security Analysis of Pseudo-Random Number Generators with Input: /dev/random is not Robust",
+      "authors": [
+        "Yevgeniy Dodis",
+        "David Pointcheval",
+        "Sylvain Ruhault",
+        "Damien Vergnaud",
+        "Daniel Wichs"
+      ],
+      "year": 2013,
+      "venue": "Proceedings of the 2013 ACM SIGSAC Conference on Computer and Communications Security",
+      "catalogId": "CL282",
+      "citation": "Yevgeniy Dodis, David Pointcheval, Sylvain Ruhault, Damien Vergnaud and Daniel Wichs, “Security Analysis of Pseudo-Random Number Generators with Input: /dev/random is not Robust,” Proceedings of the 2013 ACM SIGSAC Conference on Computer and Communications Security, 2013, pp. 647–658.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/2508859.2516653"
     },
     {
       "doi": "10.1145/1644893.1644896",

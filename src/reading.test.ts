@@ -6,8 +6,11 @@ import { EXHIBITS } from './ui/strip'
 
 const EXPECTED_DOIS = [
   '10.6028/NIST.SP.800-90Ar1',
+  '10.1145/3133956.3133974',
   '10.1145/2976749.2978369',
+  '10.1109/sp.2014.42',
   '10.6028/NIST.SP.800-90B',
+  '10.1145/2508859.2516653',
   '10.1145/1644893.1644896',
 ] as const
 
@@ -31,10 +34,13 @@ const generated = (file: string): string => {
 }
 
 describe('Entropy Collapse Further reading data', () => {
-  it('pins the four verified DOIs and the official no-DOI USENIX paper', () => {
+  it('pins the seven verified DOIs, the check dates and the official no-DOI USENIX paper', () => {
     expect(READING_LIST.flatMap((record) => record.doi ? [record.doi] : [])).toEqual(EXPECTED_DOIS)
     expect(READING_LIST.map((record) => record.catalogId)).toEqual([
-      'CL11482', 'CL11361', 'CL11467', 'CL21358', 'CL21380',
+      'CL11482', 'ARX-1708.08542v1', 'CL11361', 'CL12789', 'CL11467', 'CL21358', 'CL282', 'CL21380',
+    ])
+    expect(READING_LIST.map((record) => record.checkedUtc)).toEqual([
+      '2026-12-13', '2026-12-24', '2026-12-13', '2026-12-24', '2026-12-13', '2026-12-13', '2026-12-24', '2026-12-13',
     ])
     expect(READING_LIST.find((record) => record.catalogId === 'CL21358')).toMatchObject({
       doi: null,

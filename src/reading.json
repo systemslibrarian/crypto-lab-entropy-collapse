@@ -8,12 +8,28 @@
     "note": "Clone the machine, clone every secret: The state and generate procedures show why equal complete state plus equal future inputs and request schedules produces equal output. The reseed that was not: The reseed procedure makes fresh entropy input a precondition rather than something a counter reset can supply. Challenge: The HMAC_DRBG instantiate and generate algorithms are the exact deterministic mechanism the exercise reproduces."
   },
   {
+    "label": "Clone the machine, clone every secret",
+    "citation": "Katherine Q. Ye, Matthew Green, Naphat Sanguansin, Lennart Beringer, Adam Petcher and Andrew W. Appel, “Verified Correctness and Security of mbedTLS HMAC-DRBG,” Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security, 2017, pp. 2007–2020.",
+    "doi": "10.1145/3133956.3133974",
+    "catalogId": "ARX-1708.08542v1",
+    "checkedUtc": "2026-12-24",
+    "note": "Clone the machine, clone every secret: Proves with machine-checked proofs that HMAC-DRBG output is pseudorandom and that the mbedTLS C code implements its specification, the mechanism this lab runs unchanged while only its seed goes wrong."
+  },
+  {
     "label": "Clone the machine, clone every secret, fork() safety",
     "citation": "Felix Dörre and Vladimir Klebanov, “Practical Detection of Entropy Loss in Pseudo-Random Number Generators,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 678–689.",
     "doi": "10.1145/2976749.2978369",
     "catalogId": "CL11361",
     "checkedUtc": "2026-12-13",
     "note": "Clone the machine, clone every secret: The state-compromise model explains how entropy loss can remain invisible in individual output streams. fork() safety: The fork analysis treats duplicated generator state as a concrete operational route to repeated output."
+  },
+  {
+    "label": "Clone the machine, clone every secret",
+    "citation": "Adam Everspaugh, Yan Zhai, Robert Jellinek, Thomas Ristenpart and Michael M. Swift, “Not-So-Random Numbers in Virtualized Linux and the Whirlwind RNG,” 2014 IEEE Symposium on Security and Privacy, 2014, pp. 559–574.",
+    "doi": "10.1109/sp.2014.42",
+    "catalogId": "CL12789",
+    "checkedUtc": "2026-12-24",
+    "note": "Clone the machine, clone every secret: Measures the Linux RNG on Xen, VMware and Amazon EC2 and shows it can output the exact same bits each time a virtual machine resumes from the same snapshot, the real-world case of the Clone exhibit."
   },
   {
     "label": "Starve the seed, enumerate the key, The reseed that was not, Challenge",
@@ -33,6 +49,14 @@
     "catalogId": "CL21358",
     "checkedUtc": "2026-12-13",
     "note": "Starve the seed, enumerate the key: The embedded-device measurements connect weak boot-time entropy to recoverable RSA and DSA private keys. This already happened: The survey reports the scoped TLS and SSH weak-key measurements reproduced in the incident exhibit. Challenge: The boot-time failure mode motivates the public machine identifiers and bounded early-boot candidate space."
+  },
+  {
+    "label": "The reseed that was not",
+    "citation": "Yevgeniy Dodis, David Pointcheval, Sylvain Ruhault, Damien Vergnaud and Daniel Wichs, “Security Analysis of Pseudo-Random Number Generators with Input: /dev/random is not Robust,” Proceedings of the 2013 ACM SIGSAC Conference on Computer and Communications Security, 2013, pp. 647–658.",
+    "doi": "10.1145/2508859.2516653",
+    "catalogId": "CL282",
+    "checkedUtc": "2026-12-24",
+    "note": "The reseed that was not: Defines when a generator with input recovers from a state compromise as fresh entropy is mixed in, and shows that Linux /dev/random and /dev/urandom fall short of it, the recovery the Reseed exhibit’s failed entropy source never delivers."
   },
   {
     "label": "This already happened",

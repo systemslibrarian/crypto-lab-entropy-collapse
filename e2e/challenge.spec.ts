@@ -54,7 +54,7 @@ test.describe('Python session-key recovery Challenge', () => {
     await expect(page.locator('#further-reading')).toBeVisible()
     await expect(page.locator('main #further-reading')).toHaveCount(0)
     await expect(page.locator('#further-reading h2')).toHaveText('Further reading')
-    await expect(page.locator('#further-reading li')).toHaveCount(5)
+    await expect(page.locator('#further-reading li')).toHaveCount(8)
     expect(pyodideRequests).toEqual([])
 
     for (const anchor of ['student-adversary', 'attack-challenge', 'challenge']) {
