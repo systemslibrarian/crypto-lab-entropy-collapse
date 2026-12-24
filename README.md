@@ -148,9 +148,9 @@ The eight HMAC_DRBG known-answer tests supply fixed inputs and compare the gener
   - The Challenge contract, independent browser/Python fixture, exact key and confirmation
     checks, what `info()` discloses, the call limits, fresh random values in every game, the
     result explanations, malformed returns and invalid platform samples.
-- **22 Python tests** of the kit (run by `npm test`): the fixture, the solution, the starter and two
+- **24 Python tests** of the kit (run by `npm test`): the fixture, the solution, the starter and two
   controls, every refusal of the page, the separate process that keeps the game out of the
-  student's reach, the time limit and fresh games.
+  student's reach, a process that ends early, the time limit and fresh games.
 - **Production browser gate (26 Playwright specs):** drives the built
   page in Chromium and asserts what it claims — that both restored servers log byte-identical
   output and that the "N of M IDENTICAL" tally is that comparison; that Server B's fresh

@@ -206,6 +206,27 @@ class RefusalTests(unittest.TestCase):
         asynchronous = f"async def recover(oracle):\n    await oracle.info()\n    await oracle.confirm({SECRET})\n    return bytes.fromhex('{key}')\n"
         self.assertTrue(play(asynchronous).won)
 
+    def test_a_process_that_ended_between_two_games_stops_the_batch(self):
+        with Runner(body("return bytes(32)")) as runner:
+            self.assertFalse(runner.play(fixture_game()).won)
+            runner.process.kill()
+            runner.process.wait()
+            with self.assertRaisesRegex(GameStopped, "ended its Python process"):
+                runner.play(fixture_game())
+
+    def test_a_process_that_ended_during_an_oracle_call_stops_the_batch(self):
+        with Runner(body("oracle.info()\nreturn bytes(32)")) as runner:
+            game = fixture_game()
+
+            def info(argument):
+                runner.process.kill()
+                runner.process.wait()
+                return {}
+
+            game.info = info
+            with self.assertRaisesRegex(GameStopped, "ended its Python process"):
+                runner.play(game)
+
     def test_time_limit_stops_the_game(self):
         import run_game
         self.assertEqual(run_game.TIME_LIMIT, 4.0)  # seconds per game, as on the page
